@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('title', 'GTB Customer | Orders')
+
+@section('content')
+<section class="mx-auto w-[95%] max-w-6xl py-10">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <a href="{{ route('customer.account') }}" class="lux-btn-secondary rounded-lg px-4 py-2 text-sm">Back to Account</a>
+    </div>
+
+    @include('customer.partials.orders-tabs', ['activeTab' => 'orders'])
+
+    <div class="space-y-3">
+        @forelse ($orders as $order)
+            <article class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-semibold text-[#F4E8C0]">{{ $order->order_number }}</p>
+                        <p class="mt-1 text-xs text-[#BCA97D]">{{ optional($order->placed_at)->format('d M Y, H:i') }} • {{ optional($order->product)->name ?: 'Product' }}</p>
+                    </div>
+                    <span class="rounded-full border border-[#3a2f1c] bg-[#151515] px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-[#D9C691]">{{ $order->status }}</span>
+                </div>
+                <div class="mt-3 grid gap-2 text-sm text-[#DCCDA5] md:grid-cols-3">
+                    <p>Quantity: <span class="text-[#F6E9BF]">{{ number_format($order->quantity) }}</span></p>
+                    <p>Unit Price: <span class="text-[#F6E9BF]">Ksh {{ number_format($order->unit_price) }}</span></p>
+                    <p>Total: <span class="text-[#F6E9BF]">Ksh {{ number_format($order->total_amount) }}</span></p>
+                    @if($order->payment_method === 'mpesa')
+                        <p class="md:col-span-3">M-Pesa Receipt: <span class="text-[#F6E9BF]">{{ data_get($order->payment_meta, 'mpesa_receipt_number') ?: data_get($order->payment_meta, 'receipt_number') ?: 'Pending' }}</span></p>
+                    @endif
+                    @if(!empty($order->selected_variations))
+                        <p class="md:col-span-3">Selected Variations:
+                            <span class="text-[#F6E9BF]">
+                                {{ collect($order->selected_variations)->map(fn($value, $key) => $key . ': ' . $value)->implode(' • ') }}
+                            </span>
+                        </p>
+                    @endif
+                </div>
+                <div class="mt-3">
+                    <a href="{{ route('customer.orders.show', ['order' => $order->id]) }}" class="inline-flex rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 py-1.5 text-xs text-[#E8D39B] transition hover:border-[#D4AF37]/45 hover:text-[#F3E2B6]">View Details</a>
+                </div>
+            </article>
+        @empty
+            <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-8 text-center text-sm text-[#BCA97D]">
+                You do not have any orders yet.
+            </div>
+        @endforelse
+    </div>
+</section>
+@endsection

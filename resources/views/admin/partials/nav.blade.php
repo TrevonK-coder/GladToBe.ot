@@ -1,0 +1,99 @@
+@php
+    $activeKey = $active ?? 'dashboard';
+    $currentUser = auth()->user();
+
+    $menuMap = [
+        'users' => ['users', 'vendors', 'customers'],
+        'payments' => ['payments', 'payment-transactions'],
+        'operations' => ['orders', 'events', 'ticketing-logic', 'support', 'insights', 'analytics', 'email-campaigns', 'product-categories'],
+        'global-settings' => ['settings', 'pickup-locations', 'payment-methods'],
+    ];
+
+    $activeDock = 'operations';
+    foreach ($menuMap as $dockKey => $keys) {
+        if (in_array($activeKey, $keys, true)) {
+            $activeDock = $dockKey;
+            break;
+        }
+    }
+@endphp
+
+<div class="mb-24 rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-4" x-data="{ openDock: null, activeDock: '{{ $activeDock }}' }">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-[#9f8f67]">Admin Control</p>
+            <h1 class="mt-1 text-xl font-semibold text-[#F4E8C0]">{{ $title ?? 'Admin Panel' }}</h1>
+            @if (!empty($subtitle))
+                <p class="mt-1 text-sm text-[#BCA97D]">{{ $subtitle }}</p>
+            @endif
+        </div>
+        <a href="{{ route('admin.dashboard') }}" class="rounded-full border border-[#3a2f1c] bg-[#101010] px-4 py-1.5 text-sm text-[#C8B68A] transition hover:border-[#D4AF37]/45 hover:text-[#ECD391]">Dashboard Home</a>
+    </div>
+
+    <p class="mt-4 text-xs text-[#8f825f]">App-style menu dock is at the bottom. Tap an icon to open quick options.</p>
+
+    <div
+        x-show="openDock"
+        x-transition
+        class="fixed bottom-24 left-1/2 z-40 w-[94%] max-w-xl -translate-x-1/2 rounded-2xl border border-[#D4AF37]/35 bg-[#0b0b0b]/95 p-3 shadow-[0_14px_50px_rgba(0,0,0,0.55)] backdrop-blur"
+    >
+        <div class="mb-2 flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#D8C79C]" x-text="openDock ? openDock.replace('-', ' ') : ''"></p>
+            <button type="button" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-[#BCA97D]">Close</button>
+        </div>
+
+        <div x-show="openDock === 'users'" x-transition class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.users.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Users</a>
+            <a href="{{ route('admin.vendors.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Vendors</a>
+            <a href="{{ route('admin.customers.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Customers</a>
+        </div>
+
+        <div x-show="openDock === 'payments'" x-transition class="space-y-2">
+            <div class="inline-flex rounded-full border border-[#3a2f1c] bg-[#111111] p-1">
+                <a href="{{ route('admin.payment-transactions.index') }}" @click="openDock = null" class="rounded-full px-3 py-1 text-xs transition {{ in_array($activeKey, ['payments', 'payment-transactions'], true) ? 'bg-[#2f2412] text-[#F3D990]' : 'text-[#CDBB92] hover:text-[#F3D990]' }}">Payments</a>
+            </div>
+        </div>
+
+        <div x-show="openDock === 'operations'" x-transition class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.orders.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Orders</a>
+            <a href="{{ route('admin.events.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Events</a>
+            <a href="{{ route('admin.docs.ticketing-admission-logic') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Ticketing Logic</a>
+            <a href="{{ route('admin.support.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Support</a>
+            <a href="{{ route('admin.insights.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Insights</a>
+            <a href="{{ route('admin.analytics.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Analytics</a>
+        </div>
+
+        <div x-show="openDock === 'global-settings'" x-transition class="flex flex-wrap gap-2">
+            @if ($currentUser && $currentUser->role === 'superadmin')
+                <a href="{{ route('superadmin.settings.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Global Settings</a>
+            @endif
+            <a href="{{ route('admin.pickup-locations.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Pickup Locations</a>
+            <a href="{{ route('admin.payment-methods.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Payment Methods</a>
+            <a href="{{ route('admin.custom-payment-methods.index') }}" @click="openDock = null" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C]">Custom Payment Methods</a>
+        </div>
+    </div>
+
+    <div class="fixed bottom-[max(env(safe-area-inset-bottom),0px)] left-1/2 z-50 w-[94%] max-w-xl -translate-x-1/2 rounded-2xl border border-[#D4AF37]/35 bg-[#0b0b0b]/95 px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.62)] backdrop-blur">
+        <div class="grid grid-cols-4 gap-1">
+            <button type="button" @click="openDock = openDock === 'users' ? null : 'users'" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="activeDock === 'users' || openDock === 'users' ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#BCA97D] hover:bg-[#17140e]'">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 14a4 4 0 1 0-8 0m8 0a4 4 0 0 1 4 4v1H4v-1a4 4 0 0 1 4-4m8 0a5.5 5.5 0 0 0-8 0M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
+                Users
+            </button>
+
+            <button type="button" @click="openDock = openDock === 'payments' ? null : 'payments'" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="activeDock === 'payments' || openDock === 'payments' ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#BCA97D] hover:bg-[#17140e]'">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7.5h18M4.5 6h15A1.5 1.5 0 0 1 21 7.5v9A1.5 1.5 0 0 1 19.5 18h-15A1.5 1.5 0 0 1 3 16.5v-9A1.5 1.5 0 0 1 4.5 6Zm10.75 8.5h2.25"/></svg>
+                Payments
+            </button>
+
+            <button type="button" @click="openDock = openDock === 'operations' ? null : 'operations'" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="activeDock === 'operations' || openDock === 'operations' ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#BCA97D] hover:bg-[#17140e]'">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7.5h16M6 5.5h12A1.5 1.5 0 0 1 19.5 7v10A1.5 1.5 0 0 1 18 18.5H6A1.5 1.5 0 0 1 4.5 17V7A1.5 1.5 0 0 1 6 5.5Zm4 4h4"/></svg>
+                Ops
+            </button>
+
+            <button type="button" @click="openDock = openDock === 'global-settings' ? null : 'global-settings'" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="activeDock === 'global-settings' || openDock === 'global-settings' ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#BCA97D] hover:bg-[#17140e]'">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.5 4.5h3l.5 2a6.8 6.8 0 0 1 1.6.95l1.9-.8 1.5 2.6-1.5 1.3a7 7 0 0 1 0 1.9l1.5 1.3-1.5 2.6-1.9-.8a6.8 6.8 0 0 1-1.6.95l-.5 2h-3l-.5-2a6.8 6.8 0 0 1-1.6-.95l-1.9.8-1.5-2.6 1.5-1.3a7 7 0 0 1 0-1.9L4.5 9.2l1.5-2.6 1.9.8a6.8 6.8 0 0 1 1.6-.95l.5-2ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>
+                Settings
+            </button>
+        </div>
+    </div>
+</div>

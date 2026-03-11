@@ -1,0 +1,277 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    body {
+        @apply bg-[#070707] text-[#F7EFD8] antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    .display-font {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        letter-spacing: 0.01em;
+    }
+}
+
+@layer components {
+    .glass-panel {
+        @apply border border-[#D4AF37]/30 bg-[#121212]/70 backdrop-blur-xl;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .lux-card {
+        @apply rounded-xl border border-[#2c2415] bg-[#0d0d0d] transition-all duration-300;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .lux-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2), 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .lux-btn-primary {
+        @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-[#180f03] transition-all duration-300;
+        background: linear-gradient(120deg, #f6dd8e 0%, #d4af37 45%, #b88921 100%);
+    }
+
+    .lux-btn-primary:hover {
+        box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 12px 30px rgba(178, 34, 34, 0.38);
+        transform: translateY(-2px);
+    }
+
+    .lux-btn-secondary {
+        @apply inline-flex items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#0f0f0f] px-6 py-3 font-semibold text-[#F9E7B0] transition-all duration-300;
+    }
+
+    .lux-btn-secondary:hover {
+        @apply border-[#B22222] text-[#FFD98A];
+        box-shadow: 0 0 0 1px rgba(178, 34, 34, 0.45), 0 8px 25px rgba(178, 34, 34, 0.28);
+    }
+
+    .section-title {
+        @apply text-3xl font-extrabold tracking-tight text-white md:text-4xl;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .gold-glow {
+        box-shadow: 0 0 60px rgba(212, 175, 55, 0.18);
+    }
+
+    .brand-pulse {
+        animation: brand-pulse 7s ease-in-out infinite;
+        will-change: text-shadow, color;
+    }
+}
+
+    @keyframes brand-pulse {
+        0%,
+        100% {
+            color: #ffd66d;
+            text-shadow:
+                0 0 0 rgba(255, 214, 109, 0),
+                0 0 14px rgba(255, 214, 109, 0.36),
+                0 0 30px rgba(255, 214, 109, 0.2);
+        }
+        25% {
+            color: #ffffff;
+            text-shadow:
+                0 0 0 rgba(255, 255, 255, 0),
+                0 0 15px rgba(255, 255, 255, 0.32),
+                0 0 32px rgba(255, 255, 255, 0.16);
+        }
+        50% {
+            color: #ff8484;
+            text-shadow:
+                0 0 0 rgba(255, 132, 132, 0),
+                0 0 15px rgba(178, 34, 34, 0.34),
+                0 0 32px rgba(178, 34, 34, 0.18);
+        }
+        75% {
+            color: #8de39c;
+            text-shadow:
+                0 0 0 rgba(141, 227, 156, 0),
+                0 0 15px rgba(46, 125, 50, 0.34),
+                0 0 32px rgba(46, 125, 50, 0.18);
+        }
+    }
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.floaty {
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes marquee-x {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.infinite-scroll-track {
+    animation: marquee-x 38s linear infinite;
+    will-change: transform;
+}
+
+.infinite-scroll-track:hover {
+    animation-play-state: paused;
+}
+
+@keyframes toast-in {
+    0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes toast-bar {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes cart-bump {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.12) translateY(-1px);
+    }
+    65% {
+        transform: scale(0.96);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes badge-glow {
+    0% {
+        box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(212, 175, 55, 0.55);
+        transform: scale(1.06);
+    }
+    100% {
+        box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+        transform: scale(1);
+    }
+}
+
+@keyframes heart-pop {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.25);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes heart-ring {
+    0% {
+        opacity: 0.6;
+        transform: scale(0.6);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.9);
+    }
+}
+
+.cart-toast {
+    animation: toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-toast-bar {
+    transform-origin: left;
+    animation: toast-bar 2400ms linear forwards;
+}
+
+.cart-bump {
+    animation: cart-bump 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cart-badge-glow {
+    animation: badge-glow 420ms ease-out;
+}
+
+.heart-pop {
+    animation: heart-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heart-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    animation: heart-ring 340ms ease-out;
+}
+
+.wishlist-card {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.wishlist-card.removing {
+    opacity: 0;
+    transform: scale(0.97);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-pulse {
+        animation: none;
+        text-shadow: none;
+    }
+
+    .infinite-scroll-track {
+        animation: none;
+    }
+
+    .cart-toast,
+    .cart-toast-bar,
+    .cart-bump,
+    .cart-badge-glow,
+    .heart-pop,
+    .heart-ring,
+    .wishlist-card,
+    .wishlist-card.removing {
+        animation: none;
+        transition: none;
+    }
+}
