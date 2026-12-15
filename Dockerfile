@@ -33,8 +33,10 @@ EXPOSE 8080
 # If APP_KEY is not set, a stable one is derived from DB_PASSWORD, so the only
 # secret to set by hand is the database password.
 # Migrations run on start; GtbMerchSeeder only fills an empty shop.
+# No route:cache: routes/web.php also defines the shop's helper functions
+# (cart, checkout, M-Pesa), and a cached route file skips loading it.
 CMD if [ -z "$APP_KEY" ]; then export APP_KEY="$(php -r 'echo "base64:".base64_encode(hash_hmac("sha256", "gtb-shop-app-key", (string) getenv("DB_PASSWORD"), true));')"; fi \
-    && php artisan config:cache && php artisan route:cache && php artisan view:cache \
+    && php artisan config:cache && php artisan view:cache \
     && php artisan migrate --force \
     && php artisan db:seed --class=GtbMerchSeeder --force \
     && exec frankenphp php-server --root public --listen ":${PORT}"
