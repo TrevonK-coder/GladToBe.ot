@@ -96,7 +96,9 @@ export async function mount(container, spec) {
         view(side) {
             spinning = false;
             video.pause();
-            video.currentTime = side === 'back' ? duration() / 2 : 0;
+            // Clips that open on the printed back (spec.start === 'back') hold the front half a turn in.
+            const half = (side === 'back') !== (spec.start === 'back');
+            video.currentTime = half ? duration() / 2 : 0;
         },
         spin(on) {
             spinning = on ?? !spinning;
