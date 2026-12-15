@@ -578,10 +578,10 @@
     "
     class="fixed inset-x-0 top-0 z-50"
 >
-    <nav class="mx-auto mt-3 w-[95%] max-w-7xl rounded-2xl border border-[#E74F98]/30 px-4 py-3 backdrop-blur-xl transition-all duration-300 md:px-6" :class="scrolled ? 'bg-[#090909]/90 shadow-[0_12px_40px_rgba(0,0,0,0.55)]' : 'bg-[#121212]/65'">
+    <nav class="mx-auto mt-3 w-[95%] max-w-7xl rounded-2xl border border-[#E74F98]/30 px-4 py-3 transition-[background-color,box-shadow] duration-300 md:px-6 lg:backdrop-blur-xl" :class="scrolled ? 'bg-[#090909] shadow-[0_12px_40px_rgba(0,0,0,0.55)] lg:bg-[#090909]/90' : 'bg-[#121212] lg:bg-[#121212]/65'">
         <div class="flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-2.5" aria-label="Glad To Be home">
-                <img src="{{ asset('img/logo.png') }}" alt="" class="h-9 w-9 rounded-xl bg-white object-contain p-1 shadow-[0_0_24px_rgba(234,97,163,0.35)] transition group-hover:rotate-[-6deg]">
+                <img src="{{ asset('img/logo-sm.png') }}" alt="" width="36" height="36" class="h-9 w-9 rounded-xl bg-white object-contain p-1 shadow-[0_0_24px_rgba(234,97,163,0.35)] transition group-hover:rotate-[-6deg]">
                 <span class="blackletter text-[1.65rem] leading-none text-[#F5F1EA]">Glad <span class="text-[#EA61A3]">To</span> Be</span>
             </a>
 
@@ -965,7 +965,7 @@
                 ['label' => 'Bag', 'url' => route('cart.index'), 'active' => request()->routeIs('cart.*', 'checkout*'), 'icon' => 'M6 7h12l-1 13H7L6 7Zm3 0V5.5a3 3 0 0 1 6 0V7', 'count' => 'cartCount'],
             ];
         @endphp
-        <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0B0A0C]/90 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 backdrop-blur-xl lg:hidden" aria-label="Shop navigation">
+        <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0B0A0C]/[0.97] px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 lg:hidden" aria-label="Shop navigation">
             <div class="mx-auto grid max-w-md grid-cols-5">
                 @foreach ($tabs as $tab)
                     <a href="{{ $tab['url'] }}" class="relative flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] transition {{ $tab['active'] ? 'text-[#F5F1EA]' : 'text-[#8B807B] active:text-[#F5F1EA]' }}" @if (($tab['count'] ?? null) === 'cartCount') :class="cartBump ? 'cart-bump' : ''" @endif>
@@ -985,7 +985,7 @@
         </nav>
     @endif
     @if ($isCustomer)
-        <div class="fixed bottom-[max(env(safe-area-inset-bottom),0px)] left-1/2 z-50 w-[94%] max-w-sm -translate-x-1/2 rounded-2xl border border-[#E74F98]/35 bg-[#0b0b0b]/95 px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.62)] backdrop-blur lg:hidden" x-data="{ ordersOpen: false }">
+        <div class="fixed bottom-[max(env(safe-area-inset-bottom),0px)] left-1/2 z-50 w-[94%] max-w-sm -translate-x-1/2 rounded-2xl border border-[#E74F98]/35 bg-[#0b0b0b]/[0.97] px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.62)] lg:hidden" x-data="{ ordersOpen: false }">
             <div x-show="ordersOpen" x-transition class="absolute bottom-16 left-0 right-0 rounded-2xl border border-[#E74F98]/35 bg-[#0b0b0b]/95 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.55)]">
                 <p class="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#A89C91]">Orders</p>
                 <div class="flex flex-wrap gap-2">

@@ -451,7 +451,7 @@
         </aside>
 
         <div class="min-w-0 space-y-4 lg:col-span-9">
-            <div class="sticky top-[4.6rem] z-30 -mx-[2.5%] flex flex-wrap items-center gap-2 border-y border-white/10 bg-[#0B0A0C]/90 px-[2.5%] py-2.5 text-sm text-[#B6ABA1] backdrop-blur-xl md:static md:mx-0 md:rounded-2xl md:border md:px-4">
+            <div class="sticky top-[4.6rem] z-30 -mx-[2.5%] flex flex-wrap items-center gap-2 border-y border-white/10 bg-[#0B0A0C]/[0.97] px-[2.5%] py-2.5 text-sm text-[#B6ABA1] md:static md:mx-0 md:rounded-2xl md:border md:px-4">
                 <div class="flex w-full items-center gap-2 md:w-auto md:flex-1">
                     <button @click="mobileFiltersOpen = true; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#151216] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#F5F1EA] lg:hidden">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="1.8" d="M4 6h16M7 12h10M10 18h4"/></svg>
@@ -479,7 +479,7 @@
                                 </template>
                             </a>
                             <template x-if="product.mockup_3d">
-                                <span class="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA] backdrop-blur">
+                                <span class="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA]">
                                     <svg class="h-3.5 w-3.5 text-[#EA61A3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
                                     3D
                                 </span>
@@ -489,10 +489,10 @@
                                 <span class="pointer-events-none absolute left-2 top-2 rounded-full bg-[#EA61A3] px-2 py-0.5 text-[11px] font-extrabold text-[#0B0A0C]" x-text="`-${discount(product)}%`"></span>
                             </template>
                             <template x-if="String(product.product_type || '') === 'event_ticket'">
-                                <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F5F1EA] backdrop-blur">Ticket</span>
+                                <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F5F1EA]">Ticket</span>
                             </template>
 
-                            <button @click.prevent="toggleWishlist(product.slug, product.name)" class="absolute right-2 top-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-[#F5F1EA] backdrop-blur transition hover:bg-black/70" :class="activeHeartSlug === product.slug ? 'heart-pop' : ''" aria-label="Save to wishlist">
+                            <button @click.prevent="toggleWishlist(product.slug, product.name)" class="absolute right-2 top-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-[#F5F1EA] transition hover:bg-black/70" :class="activeHeartSlug === product.slug ? 'heart-pop' : ''" aria-label="Save to wishlist">
                                 <span x-show="activeHeartSlug === product.slug" class="heart-ring"></span>
                                 <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" :class="isWishlisted(product.slug) ? 'text-[#EA61A3]' : 'text-[#F5F1EA]'">
                                     <path d="m12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z" stroke="currentColor" stroke-width="1.7" :fill="isWishlisted(product.slug) ? 'currentColor' : 'none'" />
@@ -503,7 +503,7 @@
                                 <button @click.prevent="addToCart(product.slug, 1, product.name)" class="absolute bottom-2 right-2 z-10 inline-flex h-9 items-center rounded-full bg-[#F5F1EA] px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#0B0A0C] shadow-lg transition hover:bg-[#EA61A3]" aria-label="Add to bag">+ Bag</button>
                             </template>
                             <template x-if="(product.variation_options || []).length">
-                                <a :href="product.url" class="absolute bottom-2 right-2 z-10 inline-flex h-9 items-center rounded-full bg-black/55 px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F5F1EA] backdrop-blur transition hover:bg-[#EA61A3] hover:text-[#0B0A0C]">Choose</a>
+                                <a :href="product.url" class="absolute bottom-2 right-2 z-10 inline-flex h-9 items-center rounded-full bg-black/70 px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F5F1EA] transition hover:bg-[#EA61A3] hover:text-[#0B0A0C]">Choose</a>
                             </template>
                         </div>
 
