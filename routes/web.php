@@ -521,6 +521,23 @@ if (! function_exists('gtb_find_or_create_product_category')) {
     }
 }
 
+if (! function_exists('gtb_manual_mpesa_number_normalize')) {
+    /**
+     * Normalises a Kenyan mobile number to 07XXXXXXXX / 01XXXXXXXX, or '' if empty/invalid.
+     */
+    function gtb_manual_mpesa_number_normalize(string $raw): string
+    {
+        $digits = preg_replace('/\D+/', '', $raw) ?? '';
+        if (str_starts_with($digits, '254')) {
+            $digits = '0' . substr($digits, 3);
+        } elseif (strlen($digits) === 9) {
+            $digits = '0' . $digits;
+        }
+
+        return preg_match('/^0[17]\d{8}$/', $digits) ? $digits : '';
+    }
+}
+
 if (! function_exists('gtb_cart_line_key')) {
     function gtb_cart_line_key(string $slug, string $variationHash = ''): string
     {
@@ -1923,8 +1940,93 @@ Route::post('/checkout', function (Request $request) {
         return redirect()->route('cart.index')->with('success', 'Order created. Complete the M-Pesa STK prompt on your phone to finalize payment.');
     }
 
+    if (gtb_manual_mpesa_number_normalize((string) PlatformSettings::get('manual_mpesa_number', '')) !== '') {
+        session(['manual_pay_orders' => $createdOrderCollection->pluck('id')->all()]);
+
+        return redirect()->route('checkout.pay');
+    }
+
     return redirect()->route('cart.index')->with('success', 'Order placed with custom payment instructions. Vendors have been notified.');
 })->name('checkout.store');
+
+// M-Pesa "Send Money" for orders placed with the manual (custom) method.
+// The number is a platform setting and is only shown here, to the buyer of the order:
+// right after checkout (session) or from their own orders list (signed in).
+$gtbManualPayOrders = function (Request $request) {
+    $ids = collect((array) session('manual_pay_orders', []))->map(fn ($id) => (int) $id);
+
+    if ($request->filled('order') && $request->user()) {
+        $ids = VendorOrder::query()
+            ->where('customer_user_id', $request->user()->id)
+            ->where('order_number', (string) $request->query('order'))
+            ->pluck('id');
+    }
+
+    return VendorOrder::query()
+        ->whereIn('id', $ids->all())
+        ->where('payment_method', 'custom')
+        ->with('product')
+        ->get();
+};
+
+Route::get('/checkout/pay', function (Request $request) use ($gtbManualPayOrders) {
+    $orders = $gtbManualPayOrders($request);
+    $number = gtb_manual_mpesa_number_normalize((string) PlatformSettings::get('manual_mpesa_number', ''));
+    abort_if($orders->isEmpty() || $number === '', 404);
+
+    return response()
+        ->view('checkout-pay', [
+            'orders' => $orders,
+            'total' => (int) $orders->sum('total_amount'),
+            'reference' => (string) $orders->first()->order_number,
+            'number' => $number,
+            'numberDisplay' => substr($number, 0, 4) . ' ' . substr($number, 4, 3) . ' ' . substr($number, 7),
+            'submittedCode' => $orders->pluck('payment_reference')->filter()->first(),
+            'orderQuery' => $request->filled('order') ? (string) $request->query('order') : null,
+        ])
+        ->header('Cache-Control', 'no-store, private')
+        ->header('X-Robots-Tag', 'noindex');
+})->name('checkout.pay');
+
+Route::post('/checkout/pay', function (Request $request) use ($gtbManualPayOrders) {
+    $request->merge(['mpesa_code' => strtoupper(preg_replace('/\s+/', '', (string) $request->input('mpesa_code')))]);
+    $validated = $request->validate([
+        'mpesa_code' => ['required', 'regex:/^[A-Z0-9]{10}$/'],
+    ], [
+        'mpesa_code.regex' => 'That doesn\'t look like an M-Pesa code. It is 10 letters and numbers, like SLK4ABC123.',
+    ]);
+
+    $orders = $gtbManualPayOrders($request);
+    abort_if($orders->isEmpty(), 404);
+
+    foreach ($orders as $order) {
+        if ($order->payment_status === 'paid') {
+            continue;
+        }
+
+        $order->update([
+            'payment_reference' => $validated['mpesa_code'],
+            'payment_status' => 'code_submitted',
+            'payment_meta' => array_merge((array) ($order->payment_meta ?? []), [
+                'manual_mpesa_code' => $validated['mpesa_code'],
+                'manual_mpesa_code_at' => now()->toIso8601String(),
+            ]),
+        ]);
+
+        VendorActivity::log(
+            $order->user_id,
+            null,
+            'order.manual_mpesa_code',
+            'Buyer sent M-Pesa code ' . $validated['mpesa_code'] . ' for ' . $order->order_number . '. Check it in M-Pesa, then mark the order paid.',
+            VendorOrder::class,
+            $order->id,
+            ['total_amount' => (int) $order->total_amount]
+        );
+    }
+
+    return redirect()->route('checkout.pay', array_filter(['order' => $request->query('order')]))
+        ->with('success', 'Thanks! We got your M-Pesa code and will confirm your order shortly.');
+})->middleware('throttle:6,10')->name('checkout.pay.submit');
 
 Route::post('/payments/mpesa/callback', function (Request $request) {
     $payload = $request->json()->all();
@@ -3813,6 +3915,7 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
             'b2cLastTestedBy' => PlatformSettings::get('payment_test_b2c_last_passed_by'),
             'customPaymentLabel' => PlatformSettings::get('payment_method_custom_label', 'Custom'),
             'customPaymentDescription' => PlatformSettings::get('payment_method_custom_description', 'Use manual payment instructions provided by the merchant.'),
+            'manualMpesaNumber' => PlatformSettings::get('manual_mpesa_number', ''),
             'googleEnabled' => PlatformSettings::get('social_google_enabled', '0') === '1',
             'googleClientId' => PlatformSettings::get('social_google_client_id', ''),
             'googleClientSecret' => PlatformSettings::get('social_google_client_secret', ''),
@@ -3848,6 +3951,7 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
             'b2c_timeout_url' => ['nullable', 'url', 'max:500'],
             'custom_payment_label' => ['nullable', 'string', 'max:80'],
             'custom_payment_description' => ['nullable', 'string', 'max:1000'],
+            'manual_mpesa_number' => ['nullable', 'string', 'max:20', 'regex:/^\s*(\+?254|0)?\s*[17](\s?\d){8}\s*$/'],
             'social_google_enabled' => ['nullable', 'boolean'],
             'social_google_client_id' => ['nullable', 'string', 'max:255'],
             'social_google_client_secret' => ['nullable', 'string', 'max:255'],
@@ -3888,6 +3992,7 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
         PlatformSettings::set('b2c_timeout_url', trim((string) ($validated['b2c_timeout_url'] ?? '')));
         PlatformSettings::set('payment_method_custom_label', (string) ($validated['custom_payment_label'] ?? 'Custom'));
         PlatformSettings::set('payment_method_custom_description', (string) ($validated['custom_payment_description'] ?? 'Use manual payment instructions provided by the merchant.'));
+        PlatformSettings::set('manual_mpesa_number', gtb_manual_mpesa_number_normalize((string) ($validated['manual_mpesa_number'] ?? '')));
         PlatformSettings::set('social_google_enabled', ($validated['social_google_enabled'] ?? false) ? '1' : '0');
         PlatformSettings::set('social_google_client_id', (string) ($validated['social_google_client_id'] ?? ''));
         PlatformSettings::set('social_google_client_secret', (string) ($validated['social_google_client_secret'] ?? ''));
@@ -5334,6 +5439,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
             'b2cLastTestedBy' => PlatformSettings::get('payment_test_b2c_last_passed_by'),
             'customPaymentLabel' => PlatformSettings::get('payment_method_custom_label', 'Custom'),
             'customPaymentDescription' => PlatformSettings::get('payment_method_custom_description', 'Use manual payment instructions provided by the merchant.'),
+            'manualMpesaNumber' => PlatformSettings::get('manual_mpesa_number', ''),
             'googleEnabled' => PlatformSettings::get('social_google_enabled', '0') === '1',
             'googleClientId' => PlatformSettings::get('social_google_client_id', ''),
             'googleClientSecret' => PlatformSettings::get('social_google_client_secret', ''),
@@ -5369,6 +5475,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
             'b2c_timeout_url' => ['nullable', 'url', 'max:500'],
             'custom_payment_label' => ['nullable', 'string', 'max:80'],
             'custom_payment_description' => ['nullable', 'string', 'max:1000'],
+            'manual_mpesa_number' => ['nullable', 'string', 'max:20', 'regex:/^\s*(\+?254|0)?\s*[17](\s?\d){8}\s*$/'],
             'social_google_enabled' => ['nullable', 'boolean'],
             'social_google_client_id' => ['nullable', 'string', 'max:255'],
             'social_google_client_secret' => ['nullable', 'string', 'max:255'],
@@ -5409,6 +5516,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
         PlatformSettings::set('b2c_timeout_url', trim((string) ($validated['b2c_timeout_url'] ?? '')));
         PlatformSettings::set('payment_method_custom_label', (string) ($validated['custom_payment_label'] ?? 'Custom'));
         PlatformSettings::set('payment_method_custom_description', (string) ($validated['custom_payment_description'] ?? 'Use manual payment instructions provided by the merchant.'));
+        PlatformSettings::set('manual_mpesa_number', gtb_manual_mpesa_number_normalize((string) ($validated['manual_mpesa_number'] ?? '')));
         PlatformSettings::set('social_google_enabled', ($validated['social_google_enabled'] ?? false) ? '1' : '0');
         PlatformSettings::set('social_google_client_id', (string) ($validated['social_google_client_id'] ?? ''));
         PlatformSettings::set('social_google_client_secret', (string) ($validated['social_google_client_secret'] ?? ''));

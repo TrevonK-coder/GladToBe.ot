@@ -37,6 +37,11 @@
                 </div>
                 <div class="mt-3">
                     <a href="{{ route('customer.orders.show', ['order' => $order->id]) }}" class="inline-flex rounded-lg border border-[#312531] bg-[#111111] px-3 py-1.5 text-xs text-[#CFC1B4] transition hover:border-[#E74F98]/45 hover:text-[#DED4CB]">View Details</a>
+                    @if($order->payment_method === 'custom' && $order->payment_status === 'instructions_pending' && \App\Support\PlatformSettings::get('manual_mpesa_number', '') !== '')
+                        <a href="{{ route('checkout.pay', ['order' => $order->order_number]) }}" class="ml-2 inline-flex rounded-lg bg-[#EA61A3] px-3 py-1.5 text-xs font-bold text-[#0B0A0C] transition hover:bg-[#E74F98]">Pay with M-Pesa</a>
+                    @elseif($order->payment_status === 'code_submitted')
+                        <span class="ml-2 text-xs text-[#A89C91]">M-Pesa code sent, waiting for confirmation</span>
+                    @endif
                 </div>
             </article>
         @empty

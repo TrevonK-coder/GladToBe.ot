@@ -176,6 +176,12 @@
                 <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-[#BAAFA5]">How To Pay (Description)</label>
                 <textarea name="custom_payment_description" rows="4" class="w-full rounded-lg border border-[#312531] bg-[#111111] px-3 py-2 text-sm text-[#EDE7E2]">{{ old('custom_payment_description', $customPaymentDescription) }}</textarea>
             </div>
+            <div>
+                <label class="mb-1 block text-xs uppercase tracking-[0.16em] text-[#BAAFA5]">M-Pesa Send Money number</label>
+                <input name="manual_mpesa_number" value="{{ old('manual_mpesa_number', $manualMpesaNumber ?? '') }}" inputmode="tel" placeholder="07XXXXXXXX" class="h-10 w-full rounded-lg border border-[#312531] bg-[#111111] px-3 text-sm text-[#EDE7E2]">
+                <p class="mt-1 text-xs text-[#8B807B]">When set, buyers who pick this method get a pay page after checkout with this number, the exact amount and a box for their M-Pesa code. The number is only shown to the buyer of that order, never on public pages. Check each code in M-Pesa, then mark the order paid.</p>
+                @error('manual_mpesa_number') <p class="mt-1 text-xs text-[#FF8FB8]">Enter a Kenyan mobile number, like 0712345678.</p> @enderror
+            </div>
         </div>
 
         <div id="login-automation" class="rounded-xl border border-[#281F28] bg-[#111111] p-4 space-y-4">
