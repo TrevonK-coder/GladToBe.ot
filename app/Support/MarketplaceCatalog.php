@@ -341,6 +341,8 @@ class MarketplaceCatalog
             // A turning video (full 360°, front first) makes the viewer photo-real.
             'video' => ! empty($mockup['video']) ? asset($mockup['video']) : null,
             'poster' => ! empty($mockup['poster']) ? asset($mockup['poster']) : null,
+            // 'back' when the turning video opens on the printed back.
+            'start' => $mockup['start'] ?? 'front',
             'garment' => in_array($mockup['garment'] ?? 'tee', ['tee', 'crew'], true) ? $mockup['garment'] : 'tee',
             'color' => (string) ($mockup['color'] ?? '#EDEBE6'),
             'front' => $mockup['front'],

@@ -19,12 +19,18 @@
 // The prints in img/prints were cut from the product photos. When the original print files
 // arrive, drop them in img/prints under the same names (transparent PNG or WebP).
 // Only draw what the real garment carries: a side with no print in the photos stays plain.
-// A product with 'video' (a full 360° turn that starts and ends on the front, 'poster' its
+// A product with 'video' (a looping turn that starts and ends on the front, 'poster' its
 // first frame) gets the photo-real turntable (resources/js/turntable.js) instead of the drawn tee.
+// 'start' => 'back' when the clip opens on the printed back; the front is then half-way through.
+// Every clip: Higgsfield product shot (gpt_image_2_6, 1 credit) made from the product photo, then a
+// 6 s turn (seedance_2_5, 42 credits), trimmed to a clean loop (720x720, keyframe every 4 frames).
 // A product not listed here keeps its photo gallery only.
 return [
     'products' => [
         'Glad To Be Free Tee — White / Green' => [
+            // shot 6bfacd44, turn fb53fda5
+            'video' => 'img/turntables/glad-to-be-free-white-green.mp4',
+            'poster' => 'img/turntables/glad-to-be-free-white-green.jpg',
             'garment' => 'tee',
             'color' => '#E3E4DF',
             'front' => ['image' => 'img/prints/stack-green.webp', 'x' => 0, 'top' => 0.37, 'width' => 0.46],
@@ -41,24 +47,39 @@ return [
             'back' => null,
         ],
         'Glad To Be Free Tee — Black / Yellow' => [
+            // shot 261ebffe, turn f94c2719
+            'video' => 'img/turntables/glad-to-be-free-black-yellow.mp4',
+            'poster' => 'img/turntables/glad-to-be-free-black-yellow.jpg',
             'garment' => 'tee',
             'color' => '#1A1B1D',
             'front' => ['image' => 'img/prints/stack-yellow.webp', 'x' => 0, 'top' => 0.37, 'width' => 0.46],
             'back' => null,
         ],
         'Glad To Be Free Tee — Pink' => [
+            // shot f7de47f8, turn 4180f4f8
+            'video' => 'img/turntables/glad-to-be-free-pink.mp4',
+            'poster' => 'img/turntables/glad-to-be-free-pink.jpg',
             'garment' => 'tee',
             'color' => '#EB9893',
             'front' => ['image' => 'img/prints/stack-white.webp', 'x' => 0, 'top' => 0.37, 'width' => 0.46],
             'back' => null,
         ],
         'GB Monogram Tee — Royal Blue' => [
+            // shot c29512c6, turn 10e7c5bb. The model turned only half way (front to back), so the
+            // clip plays that half backwards then forwards: back, front, back.
+            'video' => 'img/turntables/gb-monogram-royal-blue.mp4',
+            'poster' => 'img/turntables/gb-monogram-royal-blue.jpg',
+            'start' => 'back',
             'garment' => 'tee',
             'color' => '#5651B5',
             'front' => null,
             'back' => ['design' => 'monogram', 'ink' => '#F1EEF4', 'x' => 0, 'top' => 0.3, 'width' => 0.58],
         ],
         'Glad To Be Script Crew — Red' => [
+            // shot 7b325ecc, turn 4aff6cef
+            'video' => 'img/turntables/script-crew-red.mp4',
+            'poster' => 'img/turntables/script-crew-red.jpg',
+            'start' => 'back',
             'garment' => 'crew',
             'color' => '#C8102E',
             'front' => null,
