@@ -17,7 +17,7 @@
             </div>
 
             <div class="relative min-h-[260px] border-t border-[#281F28] lg:col-span-5 lg:border-l lg:border-t-0">
-                <img src="{{ optional($vendors->first())->vendor_cover_image ? asset($vendors->first()->vendor_cover_image) : asset('img/header2.png') }}" alt="GTB vendors" class="h-full w-full object-cover opacity-80">
+                <img src="{{ optional($vendors->first())->vendor_cover_image ? asset($vendors->first()->vendor_cover_image) : asset('img/header2.webp') }}" alt="GTB vendors" class="h-full w-full object-cover opacity-80">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
                 <div class="absolute bottom-4 left-4 right-4 rounded-xl border border-[#E74F98]/30 bg-[#111111]/70 p-4 backdrop-blur">
                     <p class="text-xs uppercase tracking-[0.2em] text-[#B3A79C]">Top Active Vendor</p>
@@ -35,14 +35,14 @@
         @foreach ($vendors as $vendor)
             <article class="group overflow-hidden rounded-xl border border-[#281F28] bg-[#101010] transition duration-300 hover:-translate-y-1 hover:border-[#E74F98]/45 hover:shadow-[0_14px_30px_rgba(0,0,0,0.4)]">
                 <div class="relative h-44 overflow-hidden border-b border-[#281F28]">
-                    <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.png') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} cover" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                    <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.webp') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} cover" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                     <div class="absolute bottom-3 left-3 inline-flex rounded-full border border-[#E74F98]/35 bg-[#0f0f0f]/80 px-2.5 py-1 text-[11px] text-[#CFC1B4]">{{ number_format((int) ($vendor->units_sold ?? 0)) }} sold</div>
                 </div>
 
                 <div class="space-y-3 p-4">
                     <div class="flex items-start gap-3">
-                        <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.png') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} logo" class="h-12 w-12 rounded-lg border border-[#312531] object-cover">
+                        <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.webp') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} logo" class="h-12 w-12 rounded-lg border border-[#312531] object-cover">
                         <div>
                             <h2 class="text-base font-semibold text-[#E3DAD3]">{{ $vendor->vendor_store_name ?: $vendor->name }}</h2>
                             <p class="text-xs text-[#A19690]">{{ $vendor->products_count }} products · {{ number_format((int) ($vendor->units_sold ?? 0)) }} sold</p>

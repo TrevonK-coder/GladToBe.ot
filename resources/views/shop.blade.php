@@ -326,7 +326,7 @@
     }"
 >
     <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121014] p-5 md:p-8">
-        <img src="{{ asset('img/header1.png') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25">
+        <img src="{{ asset('img/header1.webp') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25">
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0A0C] via-[#0B0A0Ccc] to-[#0B0A0C66]"></div>
         <div class="relative mb-5">
             <p class="kicker">Glad To Be &middot; Shop</p>

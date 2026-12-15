@@ -3,7 +3,7 @@
 @section('title', 'Glad To Be | Wear Your Rebellion. Merch, Drops & Events')
 @section('meta_description', 'Glad To Be (GTB) is the home of Glad To Be Free tees, hoodies and drops from Nairobi, plus merch and event tickets from the independent creators around us.')
 @section('meta_keywords', 'underground music marketplace, artist merchandise marketplace, streetwear marketplace, independent music events, creator ecommerce platform, GTB Glad To Be')
-@section('meta_image', asset('img/header1.png'))
+@section('meta_image', asset('img/header1.jpg'))
 @section('structured_data')
 <script type="application/ld+json">
 {!! json_encode([
@@ -48,21 +48,21 @@
             'lines' => ['Glad', 'To Be', 'Free.'],
             'sub' => 'Tees, hoodies and drops made for people who move how they want.',
             'phone' => asset('img/gtb6.webp'),
-            'desk' => asset('img/header1.png'),
+            'desk' => asset('img/header1.webp'),
         ],
         [
             'kicker' => 'The crew collection',
             'lines' => ['Live', 'Inspired.'],
             'sub' => 'Loud colour, heavy cotton, the GB monogram on the back.',
             'phone' => asset('img/gtb3.webp'),
-            'desk' => asset('img/header2.png'),
+            'desk' => asset('img/header2.webp'),
         ],
         [
             'kicker' => 'New season',
             'lines' => ['Wear Your', 'Rebellion.'],
             'sub' => 'Pieces from the studio, and from the creators and events around it.',
             'phone' => asset('img/gtbimg3.webp'),
-            'desk' => asset('img/header3.png'),
+            'desk' => asset('img/header3.webp'),
         ],
     ];
 

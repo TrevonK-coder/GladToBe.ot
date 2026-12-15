@@ -108,11 +108,11 @@
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="rounded-lg border border-[#281F28] bg-[#111111] p-3">
                     <p class="mb-2 text-xs uppercase tracking-[0.14em] text-[#BAAFA5]">Current Profile Photo</p>
-                    <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.png') }}" alt="Profile" class="h-24 w-24 rounded-full object-cover">
+                    <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.webp') }}" alt="Profile" class="h-24 w-24 rounded-full object-cover">
                 </div>
                 <div class="rounded-lg border border-[#281F28] bg-[#111111] p-3">
                     <p class="mb-2 text-xs uppercase tracking-[0.14em] text-[#BAAFA5]">Current Cover Photo</p>
-                    <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.png') }}" alt="Cover" class="h-24 w-full rounded-lg object-cover">
+                    <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.webp') }}" alt="Cover" class="h-24 w-full rounded-lg object-cover">
                 </div>
             </div>
 

@@ -60,7 +60,7 @@
             <div class="mt-4 space-y-3">
                 @forelse ($topProducts as $product)
                     <div class="flex items-center gap-3 rounded-lg border border-[#281F28] bg-[#111111] p-3">
-                        <img src="{{ $product['image'] ? asset($product['image']) : asset('img/header1.png') }}" alt="{{ $product['name'] }}" class="h-12 w-12 rounded-md object-cover">
+                        <img src="{{ $product['image'] ? asset($product['image']) : asset('img/header1.webp') }}" alt="{{ $product['name'] }}" class="h-12 w-12 rounded-md object-cover">
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-[#E3DAD2]">{{ $product['name'] }}</p>
                             <p class="text-xs text-[#A19690]">{{ number_format($product['orders_count']) }} orders · {{ number_format($product['units_sold']) }} units</p>

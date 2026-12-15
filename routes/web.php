@@ -629,8 +629,8 @@ Route::get('/', function () {
         ->map(function (User $vendor) {
             return [
                 'name' => $vendor->vendor_store_name ?: $vendor->name,
-                'logo' => $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.png'),
-                'image' => $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.png'),
+                'logo' => $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.webp'),
+                'image' => $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.webp'),
                 'rating' => 4.8,
                 'products' => (int) ($vendor->products_count ?? 0),
                 'description' => $vendor->vendor_bio ?: 'Creative vendor on GTB sharing curated products for the community.',

@@ -42,7 +42,7 @@
             <article class="group overflow-hidden rounded-2xl border border-[#281F28] bg-[#0f0f0f] transition hover:-translate-y-0.5 hover:border-[#E74F98]/40">
                 <a href="{{ route('events.show', $event->slug) }}" class="block">
                     <div class="relative">
-                        <img src="{{ $event->banner_path ? asset($event->banner_path) : asset('img/header1.png') }}" alt="{{ $event->title }}" class="h-52 w-full object-cover transition duration-500 group-hover:scale-105">
+                        <img src="{{ $event->banner_path ? asset($event->banner_path) : asset('img/header1.webp') }}" alt="{{ $event->title }}" class="h-52 w-full object-cover transition duration-500 group-hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
                         @if($event->category)
                             <span class="absolute left-3 top-3 rounded-full border border-[#E74F98]/55 bg-[#171217]/95 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#D7CBC1]">{{ $event->category->name }}</span>

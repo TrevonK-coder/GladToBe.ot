@@ -226,7 +226,7 @@ class MarketplaceCatalog
         $rating = $unitsSold > 0 ? min(5, 4.2 + ($unitsSold / 240)) : 4.2;
         $vendorName = $product->user?->vendor_store_name ?: ($product->user?->name ?: 'Vendor');
 
-        $imagePath = $product->image_path ?: 'img/header1.png';
+        $imagePath = $product->image_path ?: 'img/header1.webp';
         $gallery = collect([$imagePath, ...((array) ($product->other_images ?? []))])
             ->filter()
             ->map(fn ($path) => asset($path))
@@ -235,7 +235,7 @@ class MarketplaceCatalog
             ->all();
 
         if (empty($gallery)) {
-            $gallery = [asset('img/header1.png')];
+            $gallery = [asset('img/header1.webp')];
         }
 
         $variationOptions = is_array($product->variation_options) ? $product->variation_options : [];
