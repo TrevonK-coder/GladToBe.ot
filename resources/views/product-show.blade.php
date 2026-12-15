@@ -2,7 +2,7 @@
 
 @section('title', $product['name'] . ' | Glad To Be')
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $product['description']), 155))
-@section('meta_image', $product['image'] ?? asset('img/header1.png'))
+@section('meta_image', $product['image'] ?? asset('img/header1.jpg'))
 
 @section('content')
 @php

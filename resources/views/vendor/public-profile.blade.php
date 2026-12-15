@@ -6,14 +6,14 @@
 <section class="mx-auto w-[95%] max-w-6xl pb-10 pt-4">
     <div class="overflow-hidden rounded-2xl border border-[#281F28] bg-[#0f0f0f]">
         <div class="relative h-32 md:h-44">
-            <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.png') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} cover" class="h-full w-full object-cover">
+            <img src="{{ $vendor->vendor_cover_image ? asset($vendor->vendor_cover_image) : asset('img/header2.webp') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }} cover" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-black/25 to-black/40"></div>
         </div>
 
         <div class="relative px-4 pb-4 pt-0 md:px-8 md:pb-6">
             <div class="-mt-10 flex flex-wrap items-end justify-between gap-3 md:-mt-14 md:gap-4">
                 <div class="flex items-end gap-3 md:gap-4">
-                    <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.png') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }}" class="h-20 w-20 rounded-full border-4 border-[#0f0f0f] object-cover shadow-lg md:h-28 md:w-28">
+                    <img src="{{ $vendor->vendor_profile_image ? asset($vendor->vendor_profile_image) : asset('img/header1.webp') }}" alt="{{ $vendor->vendor_store_name ?: $vendor->name }}" class="h-20 w-20 rounded-full border-4 border-[#0f0f0f] object-cover shadow-lg md:h-28 md:w-28">
                     <div class="pb-0.5">
                         <h1 class="text-[1.85rem] font-semibold leading-tight text-[#E3DAD3] md:text-2xl">{{ $vendor->vendor_store_name ?: $vendor->name }}</h1>
                         <p class="text-xs text-[#B4A89E] md:text-sm">{{ '@' . ($vendor->vendor_username ?: \Illuminate\Support\Str::slug($vendor->vendor_store_name ?: $vendor->name, '_')) }}</p>
@@ -72,7 +72,7 @@
         <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
             @forelse ($products as $product)
                 <a href="{{ route('product.show', ['slug' => 'vp-' . $product->id]) }}" class="group relative overflow-hidden rounded-xl border border-[#281F28] bg-[#101010]">
-                    <img src="{{ $product->image_path ? asset($product->image_path) : asset('img/header1.png') }}" alt="{{ $product->name }}" class="h-52 w-full object-cover transition duration-500 group-hover:scale-105 md:h-64">
+                    <img src="{{ $product->image_path ? asset($product->image_path) : asset('img/header1.webp') }}" alt="{{ $product->name }}" class="h-52 w-full object-cover transition duration-500 group-hover:scale-105 md:h-64">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
                     <div class="absolute inset-x-0 bottom-0 p-3">
                         <p class="truncate text-sm font-semibold text-[#E8E1DA]">{{ $product->name }}</p>

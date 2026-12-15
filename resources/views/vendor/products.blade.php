@@ -60,8 +60,8 @@
                         <tr class="border-t border-[#2a2a2a]">
                             <td class="px-5 py-3">
                                 <div class="flex items-center gap-3">
-                                    <!--<img src="{{ $product->image_path ? asset($product->image_path) : asset('img/header1.png') }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-md object-cover"> -->
-                                    <img src="{{ $product->image_path ? asset('storage/'.$product->image_path) : asset('img/header1.png') }}" 
+                                    <!--<img src="{{ $product->image_path ? asset($product->image_path) : asset('img/header1.webp') }}" alt="{{ $product->name }}" class="h-10 w-10 rounded-md object-cover"> -->
+                                    <img src="{{ $product->image_path ? asset('storage/'.$product->image_path) : asset('img/header1.webp') }}"
                                         alt="{{ $product->name }}" 
                                         class="h-10 w-10 rounded-md object-cover">
                                     <span class="font-medium text-[#E2D9D2]">{{ $product->name }}</span>

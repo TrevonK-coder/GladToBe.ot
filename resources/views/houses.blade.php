@@ -2,7 +2,7 @@
 
 @section('title', 'Houses | Glad To Be')
 @section('meta_description', 'The houses of Glad To Be: the Glad To Be house line and the stores of the family behind it. Bring your brand home.')
-@section('meta_image', asset('img/header1.png'))
+@section('meta_image', asset('img/header1.jpg'))
 
 @section('content')
 {{-- Hero --}}
@@ -18,7 +18,7 @@
     <div class="relative overflow-hidden rounded-3xl border border-[#281F28] bg-[#101010]">
         <div class="grid md:grid-cols-2">
             <div class="relative aspect-[4/3] md:aspect-auto">
-                <img src="{{ asset('img/header1.png') }}" alt="Glad To Be house line" class="absolute inset-0 h-full w-full object-cover">
+                <img src="{{ asset('img/header1.webp') }}" alt="Glad To Be house line" class="absolute inset-0 h-full w-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0B0A0C] via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-[#101010]"></div>
             </div>
             <div class="relative p-6 md:p-10">

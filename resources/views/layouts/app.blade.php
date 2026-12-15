@@ -9,7 +9,7 @@
         $metaDescription = trim($__env->yieldContent('meta_description', 'GTB (Glad To Be) is a multi-vendor marketplace for underground music culture, artist merchandise, streetwear, and event-driven products.'));
         $metaKeywords = trim($__env->yieldContent('meta_keywords', 'underground music marketplace, artist merchandise, streetwear marketplace, independent creators, event tickets'));
         $metaRobots = trim($__env->yieldContent('meta_robots', 'index,follow'));
-        $metaImage = trim($__env->yieldContent('meta_image', asset('img/header1.png')));
+        $metaImage = trim($__env->yieldContent('meta_image', asset('img/header1.jpg')));
         $canonicalUrl = trim($__env->yieldContent('canonical_url', url()->current()));
         $ogType = trim($__env->yieldContent('og_type', 'website'));
     @endphp
@@ -176,16 +176,26 @@
                     });
                 }, { rootMargin: '0px 0px -8% 0px' })
                 : null;
+            // Show the page as soon as the HTML is ready; images keep loading in place
+            // (waiting for window "load" held the whole page behind the loader).
+            let navTimer = null;
             document.addEventListener('DOMContentLoaded', () => {
                 document.querySelectorAll('.reveal').forEach((el) => revealObserver ? revealObserver.observe(el) : el.classList.add('is-in'));
+                stopLoader();
             });
 
-            window.addEventListener('load', () => {
-                setTimeout(stopLoader, 260);
-            });
-
+            // On leaving, only show the loader if the next page is slow to arrive.
             window.addEventListener('beforeunload', () => {
-                startLoader();
+                navTimer = setTimeout(startLoader, 600);
+            });
+
+            // Coming back with the back button restores this page from memory: never leave it covered.
+            window.addEventListener('pageshow', () => {
+                if (navTimer) {
+                    clearTimeout(navTimer);
+                    navTimer = null;
+                }
+                stopLoader();
             });
         })();
     </script>

@@ -6,7 +6,7 @@
 <section class="mx-auto w-[95%] max-w-7xl py-10">
     <div class="overflow-hidden rounded-2xl border border-[#281F28] bg-[#0f0f0f]">
         <div class="relative">
-            <img src="{{ $event->banner_path ? asset($event->banner_path) : asset('img/header2.png') }}" alt="{{ $event->title }}" class="h-[320px] w-full object-cover md:h-[450px]">
+            <img src="{{ $event->banner_path ? asset($event->banner_path) : asset('img/header2.webp') }}" alt="{{ $event->title }}" class="h-[320px] w-full object-cover md:h-[450px]">
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
             <div class="absolute inset-x-0 bottom-0 p-5 md:p-6">
                 <p class="text-xs uppercase tracking-[0.16em] text-[#C2B4A8]">{{ optional($event->start_at)->format('D, d M Y H:i') }} @if($event->end_at) - {{ optional($event->end_at)->format('H:i') }} @endif</p>
