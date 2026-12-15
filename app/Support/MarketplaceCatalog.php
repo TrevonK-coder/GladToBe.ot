@@ -315,6 +315,39 @@ class MarketplaceCatalog
      * The interactive 3D mockup for a product (config/mockups.php), with asset URLs resolved,
      * or null when the product only has photos.
      */
+    /**
+     * Products that have a turning video, shaped for the reels feed and the shop's reel strip.
+     */
+    public static function reels(?array $products = null): array
+    {
+        $reels = [];
+        foreach ($products ?? self::allProducts() as $product) {
+            $video = $product['mockup_3d']['video'] ?? null;
+            if (! $video) {
+                continue;
+            }
+            $options = array_values(array_filter((array) ($product['variation_options'] ?? []), fn ($option) => ! empty($option['items'])));
+            $reels[] = [
+                'slug' => $product['slug'],
+                'name' => $product['name'],
+                'price' => (int) $product['price'],
+                'category' => $product['category'] ?? null,
+                'vendor' => $product['vendor'] ?? null,
+                'url' => route('product.show', ['slug' => $product['slug']]),
+                'video' => $video,
+                'poster' => $product['mockup_3d']['poster'] ?? null,
+                // One choice (size) can be picked right in the feed; more go to the product page.
+                'option' => count($options) === 1 ? [
+                    'title' => (string) $options[0]['title'],
+                    'items' => array_values(array_map('strval', (array) $options[0]['items'])),
+                ] : null,
+                'needs_page' => count($options) > 1,
+            ];
+        }
+
+        return $reels;
+    }
+
     public static function mockup3d(string $name): ?array
     {
         $mockup = (config('mockups.products') ?? [])[$name] ?? null;

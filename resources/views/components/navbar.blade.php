@@ -959,7 +959,7 @@
         @php
             $tabs = [
                 ['label' => 'Home', 'url' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.25v-6h-5.5v6H4a1 1 0 0 1-1-1v-9.5Z'],
-                ['label' => 'Shop', 'url' => route('shop'), 'active' => request()->routeIs('shop', 'product.show'), 'icon' => 'M4.5 7.5h15l-1.4 9.25a1.5 1.5 0 0 1-1.48 1.25H7.38a1.5 1.5 0 0 1-1.48-1.25L4.5 7.5Zm3-2.25a1.5 1.5 0 0 1 3 0m3 0a1.5 1.5 0 1 1 3 0'],
+                ['label' => 'Shop', 'url' => route('shop'), 'active' => request()->routeIs('shop', 'product.show', 'watch'), 'icon' => 'M4.5 7.5h15l-1.4 9.25a1.5 1.5 0 0 1-1.48 1.25H7.38a1.5 1.5 0 0 1-1.48-1.25L4.5 7.5Zm3-2.25a1.5 1.5 0 0 1 3 0m3 0a1.5 1.5 0 1 1 3 0'],
                 ['label' => 'Events', 'url' => route('events.index'), 'active' => request()->routeIs('events.*'), 'icon' => 'M4 8.25A2.25 2.25 0 0 1 6.25 6h11.5A2.25 2.25 0 0 1 20 8.25v2.5a2.5 2.5 0 0 0 0 5v2a2.25 2.25 0 0 1-2.25 2.25H6.25A2.25 2.25 0 0 1 4 17.75v-2a2.5 2.5 0 0 0 0-5v-2.5Z'],
                 ['label' => 'Saved', 'url' => route('wishlist.index'), 'active' => request()->routeIs('wishlist.*'), 'icon' => 'm12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z', 'count' => 'wishlistCount'],
                 ['label' => 'Bag', 'url' => route('cart.index'), 'active' => request()->routeIs('cart.*', 'checkout*'), 'icon' => 'M6 7h12l-1 13H7L6 7Zm3 0V5.5a3 3 0 0 1 6 0V7', 'count' => 'cartCount'],

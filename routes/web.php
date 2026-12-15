@@ -1003,8 +1003,21 @@ Route::get('/shop', function (Request $request) {
         'categories' => $categories,
         'wishlistSlugs' => array_values(array_keys($wishlist)),
         'selectedVendor' => $selectedVendor,
+        // The video strip shows on the plain shop page, not on a vendor's filtered page.
+        'reels' => $vendorSlug === '' ? MarketplaceCatalog::reels($products) : [],
     ]);
 })->name('shop');
+
+// Reels-style feed of the products that have a turning video (config/mockups.php).
+// Phone: full-screen vertical swipe. Desktop: a showroom grid. Videos load only near the screen.
+Route::get('/watch', function (Request $request) {
+    $reels = MarketplaceCatalog::reels();
+
+    return view('watch', [
+        'reels' => $reels,
+        'startSlug' => (string) $request->query('p', ''),
+    ]);
+})->name('watch');
 
 Route::get('/shop/{slug}', function (string $slug) {
     $product = MarketplaceCatalog::findBySlug($slug);
