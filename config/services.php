@@ -44,4 +44,8 @@ return [
         'callback_url' => env('MPESA_CALLBACK_URL'),
     ],
 
+    'gtb' => [
+        'instagram' => env('GTB_INSTAGRAM_URL'),
+    ],
+
 ];

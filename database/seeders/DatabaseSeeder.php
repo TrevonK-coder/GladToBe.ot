@@ -20,6 +20,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Demo accounts below all share one known password. Never seed them into production:
+        // run `php artisan db:seed --class=GtbMerchSeeder --force` there instead.
+        if (app()->environment('production')) {
+            $this->call(GtbMerchSeeder::class);
+
+            return;
+        }
+
         $password = Hash::make('123456');
 
         User::query()->updateOrCreate(
@@ -166,7 +174,6 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $this->call(CatalogVendorsSeeder::class);
-        $this->call(CatalogProductsSeeder::class);
+        $this->call(GtbMerchSeeder::class);
     }
 }

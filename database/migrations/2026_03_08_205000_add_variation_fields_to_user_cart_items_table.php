@@ -9,9 +9,8 @@ return new class extends Migration
 {
     private function indexExists(string $table, string $indexName): bool
     {
-        $rows = DB::select('SHOW INDEX FROM `' . $table . '` WHERE Key_name = ?', [$indexName]);
-
-        return ! empty($rows);
+        // Portable across MySQL, Postgres (Supabase) and SQLite.
+        return Schema::hasIndex($table, $indexName);
     }
 
     public function up(): void

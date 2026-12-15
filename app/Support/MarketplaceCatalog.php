@@ -279,7 +279,8 @@ class MarketplaceCatalog
             'vendor' => $vendorName,
             'vendor_profile_url' => route('vendors.show', ['slug' => $product->user?->vendorProfileSlug() ?? $product->user_id]),
             'price' => (int) $product->price,
-            'old_price' => (int) max($product->price + 500, round($product->price * 1.12)),
+            // No invented "was" prices: only show a discount once a real compare-at price exists.
+            'old_price' => null,
             'category' => $product->category,
             'product_type' => $product->product_type ?: 'physical',
             'event_id' => $product->event_id,
@@ -300,15 +301,12 @@ class MarketplaceCatalog
             'rating' => round($rating, 1),
             'sold' => $unitsSold,
             'description' => $product->description ?: 'Vendor listed product available in the GTB marketplace.',
-            'highlights' => [
-                'Vendor listed item from ' . $vendorName,
-                'Current stock: ' . (int) $product->stock,
-                'Managed through vendor dashboard',
-            ],
-            'reviews' => [
-                ['name' => 'GTB Buyer', 'rating' => 5, 'comment' => 'Great quality and smooth purchase experience.', 'date' => now()->subDays(3)->format('d M Y')],
-                ['name' => 'Marketplace Client', 'rating' => 4, 'comment' => 'Item matched the description and arrived as expected.', 'date' => now()->subDays(8)->format('d M Y')],
-            ],
+            'highlights' => array_values(array_filter([
+                (int) $product->stock > 0 ? ((int) $product->stock <= 10 ? 'Only ' . (int) $product->stock . ' left' : 'In stock') : 'Sold out',
+                'Sold by ' . $vendorName,
+            ])),
+            // Reviews stay empty until buyers can leave real ones.
+            'reviews' => [],
         ];
     }
 }

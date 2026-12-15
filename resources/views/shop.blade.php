@@ -17,7 +17,7 @@
         absoluteMax: 0,
         minRating: 0,
         productType: 'all',
-        sortBy: 'top-rated',
+        sortBy: 'popular',
         searchTerm: '',
         skipQueryUpdate: false,
         mobileFiltersOpen: false,
@@ -83,7 +83,7 @@
             this.maxPrice = !Number.isNaN(maxFromQuery) && maxFromQuery > 0 ? Math.min(this.absoluteMax, maxFromQuery) : this.absoluteMax;
             this.minRating = !Number.isNaN(ratingFromQuery) && [0, 3.5, 4.0, 4.5].includes(ratingFromQuery) ? ratingFromQuery : 0;
             this.productType = typeFromQuery === 'ticket' ? 'ticket' : 'all';
-            this.sortBy = ['top-rated', 'price-low', 'price-high', 'most-sold'].includes(sortFromQuery) ? sortFromQuery : 'top-rated';
+            this.sortBy = ['popular', 'price-low', 'price-high', 'most-sold'].includes(sortFromQuery) ? sortFromQuery : 'popular';
             this.searchTerm = searchFromQuery;
 
             if (this.minPrice > this.maxPrice) {
@@ -120,7 +120,7 @@
             this.mobileDraftMaxPrice = this.absoluteMax;
             this.minRating = 0;
             this.productType = 'all';
-            this.sortBy = 'top-rated';
+            this.sortBy = 'popular';
             this.closeMobileFilters();
         },
 
@@ -174,7 +174,7 @@
                 params.set('type', 'ticket');
             }
 
-            if (this.sortBy !== 'top-rated') {
+            if (this.sortBy !== 'popular') {
                 params.set('sort', this.sortBy);
             }
 
@@ -196,6 +196,10 @@
         },
 
         discount(product) {
+            if (!product.old_price || product.old_price <= product.price) {
+                return 0;
+            }
+
             return Math.round(((product.old_price - product.price) / product.old_price) * 100);
         },
 
@@ -310,7 +314,7 @@
             } else if (this.sortBy === 'most-sold') {
                 result.sort((a, b) => b.sold - a.sold);
             } else {
-                result.sort((a, b) => b.rating - a.rating);
+                result.sort((a, b) => (b.sold - a.sold) || (b.vendor_product_id || 0) - (a.vendor_product_id || 0));
             }
 
             if (!hasAnyFilter && result.length === 0) {
@@ -321,36 +325,44 @@
         }
     }"
 >
-    <div class="rounded-xl border border-[#2f2618] bg-gradient-to-r from-[#101010] via-[#0e0e0e] to-[#1a1208] p-6 md:p-8">
+    <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121014] p-5 md:p-8">
+        <img src="{{ asset('img/header1.png') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0A0C] via-[#0B0A0Ccc] to-[#0B0A0C66]"></div>
+        <div class="relative mb-5">
+            <p class="kicker">Glad To Be &middot; Shop</p>
+            <h1 class="poster mt-2 text-5xl text-[#F5F1EA] md:text-7xl">The Drop</h1>
+            <p class="mt-2 max-w-md text-sm text-[#BAAFA5]">Tees, hoodies and pieces from the Glad To Be studio and the creators around it.</p>
+        </div>
+        <div class="relative">
         @if (!empty($selectedVendor))
-            <div class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 py-2 text-xs text-[#D9C691]">
+            <div class="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-[#312531] bg-[#111111] px-3 py-2 text-xs text-[#C2B4A8]">
                 <span class="uppercase tracking-[0.12em]">Filtered Vendor:</span>
-                <span class="font-semibold text-[#F3DE9C]">{{ $selectedVendor->vendor_store_name ?: $selectedVendor->name }}</span>
-                <a href="{{ route('shop') }}" class="ml-auto rounded-md border border-[#3a2f1c] bg-[#151515] px-2.5 py-1 text-[11px] text-[#E8D39B] transition hover:border-[#D4AF37]/45 hover:text-[#F3E2B6]">Clear Vendor Filter</a>
+                <span class="font-semibold text-[#D4C7BB]">{{ $selectedVendor->vendor_store_name ?: $selectedVendor->name }}</span>
+                <a href="{{ route('shop') }}" class="ml-auto rounded-md border border-[#312531] bg-[#151515] px-2.5 py-1 text-[11px] text-[#CFC1B4] transition hover:border-[#E74F98]/45 hover:text-[#DED4CB]">Clear Vendor Filter</a>
             </div>
         @endif
 
-        <div class="flex flex-wrap gap-2">
+        <div class="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
             <button
                 @click="productType = 'all'; closeMobileFilters()"
-                class="rounded-full border px-4 py-1.5 text-sm transition"
-                :class="productType === 'all' ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#0f0f0f] text-[#C8B68A] hover:border-[#D4AF37]/45 hover:text-[#ECD391]'"
+                class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition"
+                :class="productType === 'all' ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#0f0f0f] text-[#B4A89E] hover:border-[#E74F98]/45 hover:text-[#CDBEB0]'"
             >
                 All Products
             </button>
 
             <button
                 @click="productType = 'ticket'; closeMobileFilters()"
-                class="rounded-full border px-4 py-1.5 text-sm transition"
-                :class="productType === 'ticket' ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#0f0f0f] text-[#C8B68A] hover:border-[#D4AF37]/45 hover:text-[#ECD391]'"
+                class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition"
+                :class="productType === 'ticket' ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#0f0f0f] text-[#B4A89E] hover:border-[#E74F98]/45 hover:text-[#CDBEB0]'"
             >
                 Tickets
             </button>
 
             <button
                 @click="selectedCategories = []; closeMobileFilters()"
-                class="rounded-full border px-4 py-1.5 text-sm transition"
-                :class="selectedCategories.length === 0 ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#0f0f0f] text-[#C8B68A] hover:border-[#D4AF37]/45 hover:text-[#ECD391]'"
+                class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition"
+                :class="selectedCategories.length === 0 ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#0f0f0f] text-[#B4A89E] hover:border-[#E74F98]/45 hover:text-[#CDBEB0]'"
             >
                 All Categories
             </button>
@@ -358,11 +370,12 @@
             <template x-for="category in categories" :key="category">
                 <button
                     @click="toggleCategory(category)"
-                    class="rounded-full border px-4 py-1.5 text-sm transition"
-                    :class="isSelected(category) ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#0f0f0f] text-[#C8B68A] hover:border-[#D4AF37]/45 hover:text-[#ECD391]'"
+                    class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition"
+                    :class="isSelected(category) ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#0f0f0f] text-[#B4A89E] hover:border-[#E74F98]/45 hover:text-[#CDBEB0]'"
                     x-text="category"
                 ></button>
             </template>
+        </div>
         </div>
     </div>
 
@@ -370,36 +383,37 @@
         <div
             x-show="mobileFiltersOpen"
             x-transition.opacity
-            class="fixed inset-0 z-40 bg-black/60 lg:hidden"
+            class="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm lg:hidden"
             @click="mobileFiltersOpen = false; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice"
         ></div>
 
-        <aside class="space-y-4 lg:col-span-3">
+        <aside class="min-w-0 space-y-4 lg:col-span-3">
             <div
-                class="fixed inset-y-0 left-0 z-50 w-[86vw] max-w-sm overflow-y-auto border-r border-[#2f2618] bg-[#0e0e0e] p-4 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
-                :class="mobileFiltersOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+                class="fixed inset-x-0 bottom-0 z-[60] max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#121014] p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:max-h-none lg:translate-y-0 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+                :class="mobileFiltersOpen ? 'translate-y-0' : 'invisible translate-y-full lg:visible lg:translate-y-0'"
             >
+                <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20 lg:hidden"></div>
                 <div class="mb-4 flex items-center justify-between lg:hidden">
-                    <h2 class="text-sm font-semibold uppercase tracking-wider text-[#E8D39B]">Filters</h2>
-                    <button @click="mobileFiltersOpen = false; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice" class="rounded-md border border-[#3a2f1c] px-3 py-1 text-xs text-[#D9C89B]">Close</button>
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-[#CFC1B4]">Filters</h2>
+                    <button @click="mobileFiltersOpen = false; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice" class="rounded-md border border-[#312531] px-3 py-1 text-xs text-[#C5B9AF]">Close</button>
                 </div>
 
-                <div class="rounded-lg border border-[#2f2618] bg-[#0e0e0e] p-4">
-                <h2 class="text-sm font-semibold uppercase tracking-wider text-[#E8D39B]">Filters</h2>
+                <div class="rounded-lg border border-[#281F28] bg-[#0e0e0e] p-4">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-[#CFC1B4]">Filters</h2>
 
-                <div class="mt-4 border-t border-[#2f2618] pt-4">
-                    <h3 class="text-sm font-semibold text-[#F1E2BA]">Category</h3>
-                    <ul class="mt-3 space-y-2 text-sm text-[#BFAE84]">
+                <div class="mt-4 border-t border-[#281F28] pt-4">
+                    <h3 class="text-sm font-semibold text-[#DFD5CC]">Category</h3>
+                    <ul class="mt-3 space-y-2 text-sm text-[#ACA197]">
                         <li>
                             <label class="flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" :checked="selectedCategories.length === 0" @change="selectedCategories = []; closeMobileFilters()" class="accent-[#D4AF37]">
+                                <input type="checkbox" :checked="selectedCategories.length === 0" @change="selectedCategories = []; closeMobileFilters()" class="accent-[#E74F98]">
                                 All Products
                             </label>
                         </li>
                         <template x-for="category in categories" :key="`sidebar-${category}`">
                             <li>
                                 <label class="flex cursor-pointer items-center gap-2">
-                                    <input type="checkbox" class="accent-[#D4AF37]" :checked="isSelected(category)" @change="toggleCategory(category)">
+                                    <input type="checkbox" class="accent-[#E74F98]" :checked="isSelected(category)" @change="toggleCategory(category)">
                                     <span x-text="category"></span>
                                 </label>
                             </li>
@@ -407,116 +421,102 @@
                     </ul>
                 </div>
 
-                <div class="mt-4 border-t border-[#2f2618] pt-4">
-                    <h3 class="text-sm font-semibold text-[#F1E2BA]">Product Type</h3>
-                    <ul class="mt-3 space-y-2 text-sm text-[#BFAE84]">
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="product_type" class="accent-[#D4AF37]" :checked="productType === 'all'" @change="productType = 'all'; closeMobileFilters()"> All Products</label></li>
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="product_type" class="accent-[#D4AF37]" :checked="productType === 'ticket'" @change="productType = 'ticket'; closeMobileFilters()"> Event Tickets</label></li>
+                <div class="mt-4 border-t border-[#281F28] pt-4">
+                    <h3 class="text-sm font-semibold text-[#DFD5CC]">Product Type</h3>
+                    <ul class="mt-3 space-y-2 text-sm text-[#ACA197]">
+                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="product_type" class="accent-[#E74F98]" :checked="productType === 'all'" @change="productType = 'all'; closeMobileFilters()"> All Products</label></li>
+                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="product_type" class="accent-[#E74F98]" :checked="productType === 'ticket'" @change="productType = 'ticket'; closeMobileFilters()"> Event Tickets</label></li>
                     </ul>
                 </div>
 
-                <div class="mt-4 border-t border-[#2f2618] pt-4">
-                    <h3 class="text-sm font-semibold text-[#F1E2BA]">Price (Ksh)</h3>
+                <div class="mt-4 border-t border-[#281F28] pt-4">
+                    <h3 class="text-sm font-semibold text-[#DFD5CC]">Price (Ksh)</h3>
                     <div class="mt-3 grid grid-cols-2 gap-2 lg:hidden">
-                        <input type="number" x-model.number="mobileDraftMinPrice" class="h-9 rounded-md border border-[#3a2f1c] bg-[#111111] px-2 text-xs text-[#D9C89B]">
-                        <input type="number" x-model.number="mobileDraftMaxPrice" class="h-9 rounded-md border border-[#3a2f1c] bg-[#111111] px-2 text-xs text-[#D9C89B]">
+                        <input type="number" x-model.number="mobileDraftMinPrice" class="h-9 rounded-md border border-[#312531] bg-[#111111] px-2 text-xs text-[#C5B9AF]">
+                        <input type="number" x-model.number="mobileDraftMaxPrice" class="h-9 rounded-md border border-[#312531] bg-[#111111] px-2 text-xs text-[#C5B9AF]">
                     </div>
                     <div class="mt-3 hidden grid-cols-2 gap-2 lg:grid">
-                        <input type="number" x-model.number="minPrice" class="h-9 rounded-md border border-[#3a2f1c] bg-[#111111] px-2 text-xs text-[#D9C89B]">
-                        <input type="number" x-model.number="maxPrice" class="h-9 rounded-md border border-[#3a2f1c] bg-[#111111] px-2 text-xs text-[#D9C89B]">
+                        <input type="number" x-model.number="minPrice" class="h-9 rounded-md border border-[#312531] bg-[#111111] px-2 text-xs text-[#C5B9AF]">
+                        <input type="number" x-model.number="maxPrice" class="h-9 rounded-md border border-[#312531] bg-[#111111] px-2 text-xs text-[#C5B9AF]">
                     </div>
-                    <p class="mt-2 text-xs text-[#9f8f67]">Range: Ksh <span x-text="formatCurrency(absoluteMin)"></span> - Ksh <span x-text="formatCurrency(absoluteMax)"></span></p>
-                    <button @click="applyPriceFilters()" class="mt-3 w-full rounded-md border border-[#D4AF37]/40 bg-[#1a150d] py-2 text-xs font-semibold text-[#EFD792] lg:hidden">Apply Price</button>
+                    <p class="mt-2 text-xs text-[#8B807B]">Range: Ksh <span x-text="formatCurrency(absoluteMin)"></span> - Ksh <span x-text="formatCurrency(absoluteMax)"></span></p>
+                    <button @click="applyPriceFilters()" class="mt-3 w-full rounded-md border border-[#E74F98]/40 bg-[#161116] py-2 text-xs font-semibold text-[#CEC0B3] lg:hidden">Apply Price</button>
                 </div>
 
-                <div class="mt-4 border-t border-[#2f2618] pt-4">
-                    <h3 class="text-sm font-semibold text-[#F1E2BA]">Seller Rating</h3>
-                    <ul class="mt-3 space-y-2 text-sm text-[#BFAE84]">
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="rating" class="accent-[#D4AF37]" :checked="minRating === 0" @change="minRating = 0; closeMobileFilters()"> All ratings</label></li>
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="rating" class="accent-[#D4AF37]" :checked="minRating === 4.5" @change="minRating = 4.5; closeMobileFilters()"> ★ 4.5 & above</label></li>
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="rating" class="accent-[#D4AF37]" :checked="minRating === 4.0" @change="minRating = 4.0; closeMobileFilters()"> ★ 4.0 & above</label></li>
-                        <li><label class="flex cursor-pointer items-center gap-2"><input type="radio" name="rating" class="accent-[#D4AF37]" :checked="minRating === 3.5" @change="minRating = 3.5; closeMobileFilters()"> ★ 3.5 & above</label></li>
-                    </ul>
-                </div>
 
-                <button @click="resetFilters()" class="mt-4 w-full rounded-md border border-[#D4AF37]/40 bg-[#1a150d] py-2 text-xs font-semibold text-[#EFD792]">Reset Filters</button>
+                <button @click="resetFilters()" class="mt-4 w-full rounded-md border border-[#E74F98]/40 bg-[#161116] py-2 text-xs font-semibold text-[#CEC0B3]">Reset Filters</button>
             </div>
 
-            <div class="mt-4 rounded-lg border border-[#2f2618] bg-[#0e0e0e] p-4 lg:block">
-                <h3 class="text-sm font-semibold uppercase tracking-wider text-[#E8D39B]">Top Seller Picks</h3>
-                <p class="mt-2 text-xs text-[#BCA97D]">Browse products loved by the GTB community this week.</p>
-                <a href="#" class="mt-4 inline-flex text-xs font-semibold text-[#E5C56A]">View picks →</a>
-            </div>
             </div>
         </aside>
 
-        <div class="space-y-4 lg:col-span-9">
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#2f2618] bg-[#0d0d0d] px-4 py-3 text-sm text-[#C9B78E]">
-                <p>Showing <span class="text-[#E8D39B]" x-text="filteredProducts.length"></span> products</p>
-                <div class="flex items-center gap-3">
-                    <button @click="mobileFiltersOpen = true; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice" class="inline-flex h-9 items-center rounded-md border border-[#3a2f1c] bg-[#111111] px-3 text-xs text-[#E7D7AA] lg:hidden">Filters</button>
-                    <input type="text" x-model="searchTerm" placeholder="Search in shop..." class="h-9 w-44 rounded-md border border-[#3a2f1c] bg-[#111111] px-3 text-xs text-[#E7D7AA] placeholder:text-[#96875f] focus:outline-none">
-                    <span>Sort by:</span>
-                    <select x-model="sortBy" class="rounded-md border border-[#3a2f1c] bg-[#111111] px-3 py-1.5 text-[#E7D7AA] focus:outline-none">
-                        <option value="top-rated">Top Rated</option>
+        <div class="min-w-0 space-y-4 lg:col-span-9">
+            <div class="sticky top-[4.6rem] z-30 -mx-[2.5%] flex flex-wrap items-center gap-2 border-y border-white/10 bg-[#0B0A0C]/90 px-[2.5%] py-2.5 text-sm text-[#B6ABA1] backdrop-blur-xl md:static md:mx-0 md:rounded-2xl md:border md:px-4">
+                <div class="flex w-full items-center gap-2 md:w-auto md:flex-1">
+                    <button @click="mobileFiltersOpen = true; mobileDraftMinPrice = minPrice; mobileDraftMaxPrice = maxPrice" class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#151216] px-4 text-xs font-bold uppercase tracking-[0.12em] text-[#F5F1EA] lg:hidden">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="1.8" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                        Filter
+                    </button>
+                    <input type="search" x-model="searchTerm" placeholder="Search the drop" class="h-10 min-w-0 flex-1 rounded-full border border-white/15 bg-[#151216] px-4 text-sm text-[#F5F1EA] placeholder:text-[#837872] focus:border-[#EA61A3]/60 focus:outline-none md:max-w-xs">
+                    <select x-model="sortBy" aria-label="Sort products" class="h-10 w-[6.5rem] shrink-0 rounded-full border border-white/15 bg-[#151216] px-3 text-xs font-semibold text-[#F5F1EA] focus:outline-none">
+                        <option value="popular">Popular</option>
                         <option value="price-low">Price: Low to High</option>
                         <option value="price-high">Price: High to Low</option>
                         <option value="most-sold">Most Sold</option>
                     </select>
                 </div>
+                <p class="hidden text-xs md:block"><span class="text-[#F5F1EA]" x-text="filteredProducts.length"></span> pieces</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                <template x-for="product in filteredProducts" :key="product.name">
-                    <article class="group relative overflow-hidden rounded-lg border border-[#2f2618] bg-[#0f0f0f] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/45 hover:shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
-                        <button @click.prevent="toggleWishlist(product.slug, product.name)" class="absolute right-2 top-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#121212]/85 text-[#E8D39B] transition hover:border-[#B22222]" :class="activeHeartSlug === product.slug ? 'heart-pop' : ''" aria-label="Toggle wishlist">
-                            <span x-show="activeHeartSlug === product.slug" class="heart-ring"></span>
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" :class="isWishlisted(product.slug) ? 'text-[#B22222]' : 'text-[#E8D39B]'">
-                                <path d="m12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z" stroke="currentColor" stroke-width="1.7" :fill="isWishlisted(product.slug) ? 'currentColor' : 'none'" />
-                            </svg>
-                        </button>
+            <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
+                <template x-for="(product, index) in filteredProducts" :key="product.slug">
+                    <article class="group rise-in" :style="`animation-delay:${Math.min(index, 8) * 60}ms`">
+                        <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#151216]">
+                            <a :href="product.url" class="absolute inset-0" :aria-label="product.name">
+                                <img :src="product.image" :alt="product.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                            </a>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent"></div>
+                            <template x-if="discount(product) > 0">
+                                <span class="pointer-events-none absolute left-2 top-2 rounded-full bg-[#EA61A3] px-2 py-0.5 text-[11px] font-extrabold text-[#0B0A0C]" x-text="`-${discount(product)}%`"></span>
+                            </template>
+                            <template x-if="String(product.product_type || '') === 'event_ticket'">
+                                <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#F5F1EA] backdrop-blur">Ticket</span>
+                            </template>
 
-                        <a :href="product.url" class="block">
-                            <div class="relative overflow-hidden border-b border-[#2f2618] bg-[#141414]">
-                                <img :src="product.image" :alt="product.name" class="h-44 w-full object-cover transition duration-500 group-hover:scale-105 md:h-48" />
-                                <span class="absolute left-2 top-2 rounded-md bg-[#B22222] px-2 py-1 text-[11px] font-semibold text-white" x-text="`-${discount(product)}%`"></span>
+                            <button @click.prevent="toggleWishlist(product.slug, product.name)" class="absolute right-2 top-2 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-[#F5F1EA] backdrop-blur transition hover:bg-black/70" :class="activeHeartSlug === product.slug ? 'heart-pop' : ''" aria-label="Save to wishlist">
+                                <span x-show="activeHeartSlug === product.slug" class="heart-ring"></span>
+                                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" :class="isWishlisted(product.slug) ? 'text-[#EA61A3]' : 'text-[#F5F1EA]'">
+                                    <path d="m12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z" stroke="currentColor" stroke-width="1.7" :fill="isWishlisted(product.slug) ? 'currentColor' : 'none'" />
+                                </svg>
+                            </button>
+
+                            <template x-if="!(product.variation_options || []).length">
+                                <button @click.prevent="addToCart(product.slug, 1, product.name)" class="absolute bottom-2 right-2 z-10 inline-flex h-9 items-center rounded-full bg-[#F5F1EA] px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#0B0A0C] shadow-lg transition hover:bg-[#EA61A3]" aria-label="Add to bag">+ Bag</button>
+                            </template>
+                            <template x-if="(product.variation_options || []).length">
+                                <a :href="product.url" class="absolute bottom-2 right-2 z-10 inline-flex h-9 items-center rounded-full bg-black/55 px-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#F5F1EA] backdrop-blur transition hover:bg-[#EA61A3] hover:text-[#0B0A0C]">Choose</a>
+                            </template>
+                        </div>
+
+                        <div class="mt-2.5 px-0.5">
+                            <p class="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B807B]" x-text="product.vendor"></p>
+                            <a :href="product.url" class="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-5 text-[#F5F1EA]" x-text="product.name"></a>
+                            <div class="mt-1 flex items-baseline gap-2">
+                                <p class="text-[15px] font-extrabold text-[#F191C0]" x-text="`Ksh ${formatCurrency(product.price)}`"></p>
+                                <template x-if="discount(product) > 0">
+                                    <p class="text-xs text-[#807772] line-through" x-text="`Ksh ${formatCurrency(product.old_price)}`"></p>
+                                </template>
+                                <template x-if="product.sold > 0">
+                                    <p class="ml-auto text-[11px] text-[#8B807B]" x-text="`${product.sold} sold`"></p>
+                                </template>
                             </div>
-
-                            <div class="space-y-2 p-3">
-                                <h3 class="line-clamp-2 min-h-[2.8rem] text-sm font-semibold leading-5 text-[#F5ECCE]" x-text="product.name"></h3>
-
-                                <template x-if="String(product.product_type || '') === 'event_ticket'">
-                                    <span class="inline-flex rounded-full border border-[#D4AF37]/40 bg-[#1a150d] px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#EFD792]">Event Ticket</span>
-                                </template>
-
-                                <template x-if="product.vendor_profile_url">
-                                    <a :href="product.vendor_profile_url" class="truncate text-[11px] text-[#BFAF89] transition hover:text-[#E5CF92]" x-text="`By ${product.vendor}`"></a>
-                                </template>
-                                <template x-if="!product.vendor_profile_url">
-                                    <p class="truncate text-[11px] text-[#A89872]" x-text="`By ${product.vendor}`"></p>
-                                </template>
-
-                                <div class="space-y-1">
-                                    <p class="text-base font-bold text-[#E5C56A]" x-text="`Ksh ${formatCurrency(product.price)}`"></p>
-                                    <p class="text-xs text-[#8f8263] line-through" x-text="`Ksh ${formatCurrency(product.old_price)}`"></p>
-                                </div>
-
-                                <div class="flex items-center justify-between text-xs text-[#BCAA81]">
-                                    <p x-text="`★ ${product.rating}`"></p>
-                                    <p x-text="`${product.sold} sold`"></p>
-                                </div>
-                            </div>
-                        </a>
-
-                        <div class="px-3 pb-3">
-                            <button @click.prevent="addToCart(product.slug, 1, product.name)" class="lux-btn-primary w-full rounded-md py-2 text-xs">Add to Cart</button>
                         </div>
                     </article>
                 </template>
             </div>
 
-            <div x-show="filteredProducts.length === 0" class="rounded-lg border border-[#2f2618] bg-[#0f0f0f] p-6 text-center text-sm text-[#BCA97D]">
-                No products match your filters. Try adjusting category, price range, or rating.
+            <div x-show="filteredProducts.length === 0" class="rounded-lg border border-[#281F28] bg-[#0f0f0f] p-6 text-center text-sm text-[#A89C91]">
+                Nothing in the drop matches that. Try another category or clear the filters.
             </div>
         </div>
     </div>

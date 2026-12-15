@@ -10,9 +10,9 @@
         'active' => 'withdrawals',
     ])
 
-    <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-5">
-        <h2 class="text-lg font-semibold text-[#F4E8C0]">Withdrawal Requests</h2>
-        <p class="mt-1 text-sm text-[#BCA97D]">Approve, reject, or mark processing. Vendors are notified automatically.</p>
+    <div class="rounded-xl border border-[#281F28] bg-[#0f0f0f] p-5">
+        <h2 class="text-lg font-semibold text-[#E2D9D2]">Withdrawal Requests</h2>
+        <p class="mt-1 text-sm text-[#A89C91]">Approve, reject, or mark processing. Vendors are notified automatically.</p>
 
         <div class="mt-3 flex flex-wrap gap-2">
             @php
@@ -27,10 +27,10 @@
             @foreach ($statusTabs as $statusKey => $statusLabel)
                 <a
                     href="{{ route('superadmin.withdrawals.index', ['status' => $statusKey, 'range' => $currentRange ?? 'all']) }}"
-                    class="rounded-full border px-3 py-1 text-xs transition {{ ($currentStatus ?? 'all') === $statusKey ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#111111] text-[#BCA97D] hover:border-[#D4AF37]/40 hover:text-[#EED79A]' }}"
+                    class="rounded-full border px-3 py-1 text-xs transition {{ ($currentStatus ?? 'all') === $statusKey ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#111111] text-[#A89C91] hover:border-[#E74F98]/40 hover:text-[#D1C3B7]' }}"
                 >
                     {{ $statusLabel }}
-                    <span class="ml-1 text-[11px] text-[#8f825f]">(
+                    <span class="ml-1 text-[11px] text-[#7E7570]">(
                         {{ $statusKey === 'all'
                             ? number_format((int) collect($statusCounts ?? [])->sum())
                             : number_format((int) (($statusCounts[$statusKey] ?? 0))) }}
@@ -51,7 +51,7 @@
             @foreach ($rangeTabs as $rangeKey => $rangeLabel)
                 <a
                     href="{{ route('superadmin.withdrawals.index', ['status' => $currentStatus ?? 'all', 'range' => $rangeKey]) }}"
-                    class="rounded-full border px-3 py-1 text-xs transition {{ ($currentRange ?? 'all') === $rangeKey ? 'border-[#D4AF37]/55 bg-[#2a2113] text-[#F3D990]' : 'border-[#3a2f1c] bg-[#111111] text-[#BCA97D] hover:border-[#D4AF37]/40 hover:text-[#EED79A]' }}"
+                    class="rounded-full border px-3 py-1 text-xs transition {{ ($currentRange ?? 'all') === $rangeKey ? 'border-[#E74F98]/55 bg-[#231A23] text-[#CFC1B4]' : 'border-[#312531] bg-[#111111] text-[#A89C91] hover:border-[#E74F98]/40 hover:text-[#D1C3B7]' }}"
                 >
                     {{ $rangeLabel }}
                 </a>
@@ -61,7 +61,7 @@
         <div class="mt-4 overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead>
-                    <tr class="border-b border-[#2f2618] text-left text-xs uppercase tracking-[0.14em] text-[#9f8f67]">
+                    <tr class="border-b border-[#281F28] text-left text-xs uppercase tracking-[0.14em] text-[#8B807B]">
                         <th class="px-3 py-2">Vendor</th>
                         <th class="px-3 py-2">Amount</th>
                         <th class="px-3 py-2">Method</th>
@@ -72,15 +72,15 @@
                 </thead>
                 <tbody>
                     @forelse ($withdrawalRequests as $item)
-                        <tr class="border-b border-[#1f1a12] text-[#E7D8B0]">
+                        <tr class="border-b border-[#1B161B] text-[#D5CBC2]">
                             <td class="px-3 py-2">
                                 <p class="text-sm font-semibold">{{ optional($item->user)->vendor_store_name ?: optional($item->user)->name }}</p>
-                                <p class="text-xs text-[#B8A679]">{{ optional($item->user)->email }}</p>
+                                <p class="text-xs text-[#A19690]">{{ optional($item->user)->email }}</p>
                             </td>
                             <td class="px-3 py-2">Ksh {{ number_format($item->amount) }}</td>
                             <td class="px-3 py-2 uppercase">{{ $item->payout_method }}</td>
                             <td class="px-3 py-2 uppercase">{{ $item->status }}</td>
-                            <td class="px-3 py-2 text-xs text-[#B8A679]">
+                            <td class="px-3 py-2 text-xs text-[#A19690]">
                                 <p>Requested: {{ $item->created_at?->format('d M Y H:i') }}</p>
                                 @if ($item->payout_reference)
                                     <p>Ref: {{ $item->payout_reference }}</p>
@@ -107,23 +107,23 @@
                             <td class="px-3 py-2">
                                 <form action="{{ route('superadmin.withdrawals.status.update', $item) }}" method="POST" class="space-y-2">
                                     @csrf
-                                    <select name="status" class="h-8 w-full rounded border border-[#3a2f1c] bg-[#101010] px-2 text-xs text-[#E7D8B0]">
+                                    <select name="status" class="h-8 w-full rounded border border-[#312531] bg-[#101010] px-2 text-xs text-[#D5CBC2]">
                                         @foreach (['processing', 'approved', 'rejected'] as $statusOption)
                                             <option value="{{ $statusOption }}" @selected($item->status === $statusOption)>{{ ucfirst($statusOption) }}</option>
                                         @endforeach
                                     </select>
-                                    <input name="payout_reference" value="{{ $item->payout_reference }}" placeholder="Payout ref (for approved)" class="h-8 w-full rounded border border-[#3a2f1c] bg-[#101010] px-2 text-xs text-[#E7D8B0]">
+                                    <input name="payout_reference" value="{{ $item->payout_reference }}" placeholder="Payout ref (for approved)" class="h-8 w-full rounded border border-[#312531] bg-[#101010] px-2 text-xs text-[#D5CBC2]">
                                     @if (strtolower((string) $item->payout_method) === 'custom')
-                                        <input type="datetime-local" name="payout_sent_at" value="{{ $item->payout_sent_at ? $item->payout_sent_at->format('Y-m-d\\TH:i') : '' }}" class="h-8 w-full rounded border border-[#3a2f1c] bg-[#101010] px-2 text-xs text-[#E7D8B0]">
+                                        <input type="datetime-local" name="payout_sent_at" value="{{ $item->payout_sent_at ? $item->payout_sent_at->format('Y-m-d\\TH:i') : '' }}" class="h-8 w-full rounded border border-[#312531] bg-[#101010] px-2 text-xs text-[#D5CBC2]">
                                     @endif
-                                    <input name="rejection_reason" value="{{ $item->rejection_reason }}" placeholder="Rejection reason (for rejected)" class="h-8 w-full rounded border border-[#3a2f1c] bg-[#101010] px-2 text-xs text-[#E7D8B0]">
-                                    <button class="rounded border border-[#D4AF37]/40 bg-[#1a150d] px-2 py-1 text-xs text-[#EFD792]">Update</button>
+                                    <input name="rejection_reason" value="{{ $item->rejection_reason }}" placeholder="Rejection reason (for rejected)" class="h-8 w-full rounded border border-[#312531] bg-[#101010] px-2 text-xs text-[#D5CBC2]">
+                                    <button class="rounded border border-[#E74F98]/40 bg-[#161116] px-2 py-1 text-xs text-[#CEC0B3]">Update</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-3 py-5 text-center text-[#BCA97D]">No withdrawal requests yet.</td>
+                            <td colspan="6" class="px-3 py-5 text-center text-[#A89C91]">No withdrawal requests yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

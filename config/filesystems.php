@@ -30,15 +30,42 @@ return [
 
     'disks' => [
 
-        'local' => [
+        // On container hosting (Vercel) the disk is wiped on every deploy, so set
+        // PRIVATE_FILES_DRIVER / PUBLIC_FILES_DRIVER=s3 to keep uploads in
+        // Supabase Storage (S3-compatible). Locally both stay on disk.
+        'local' => env('PRIVATE_FILES_DRIVER', 'local') === 's3' ? [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+            'bucket' => env('PRIVATE_FILES_BUCKET', 'gtb-shop-private'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off when uploads are in Supabase, so /storage/* can redirect there.
+            'serve' => env('PUBLIC_FILES_DRIVER', 'local') !== 's3',
             'throw' => false,
             'report' => false,
         ],
 
-        'public' => [
+        'public' => env('PUBLIC_FILES_DRIVER', 'local') === 's3' ? [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
+            'bucket' => env('PUBLIC_FILES_BUCKET', 'gtb-shop-public'),
+            'url' => env('PUBLIC_FILES_URL'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
