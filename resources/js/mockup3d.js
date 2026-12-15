@@ -1,11 +1,11 @@
 // Interactive 3D garment mockups for the product page.
 //
 // The garment is built in code: a tee or crew silhouette is triangulated and "inflated"
-// into a soft ghost-mannequin shape, and the house prints are drawn onto a canvas texture
-// with the site's own fonts. No 3D files to host, no paid generation. Loaded only when a
+// into a soft ghost-mannequin shape, and the real prints (cut from the product photos,
+// public/img/prints) are laid onto a canvas texture. No 3D files to host, no paid generation. Loaded only when a
 // shopper taps "Spin it in 3D" (dynamic import from app.js), so the shop pages stay light.
 import {
-    ACESFilmicToneMapping,
+    NeutralToneMapping,
     BufferAttribute,
     BufferGeometry,
     CanvasTexture,
@@ -60,15 +60,16 @@ function outline(garment) {
         L(0.45, -0.6); // side seam
         Q(0.45, -0.66, 0.4, -0.665); // rib hem corner
     } else {
-        Q(0.52, 0.52, 0.6, 0.43); // shoulder cap
-        L(0.73, 0.27); // short sleeve, outer edge
-        Q(0.745, 0.245, 0.72, 0.225);
-        L(0.6, 0.13); // sleeve opening
-        Q(0.575, 0.115, 0.555, 0.14);
-        L(0.465, 0.255); // under the sleeve to the armpit
-        Q(0.44, 0.22, 0.445, 0.15);
-        L(0.46, -0.6); // side seam, a touch of flare
-        Q(0.465, -0.655, 0.42, -0.66);
+        // Oversized, drop-shoulder cut like the house tees in the photos.
+        Q(0.55, 0.525, 0.6, 0.45); // dropped shoulder
+        L(0.77, 0.19); // wide short sleeve, outer edge
+        Q(0.785, 0.16, 0.755, 0.14);
+        L(0.63, 0.06); // sleeve opening
+        Q(0.605, 0.045, 0.585, 0.075);
+        L(0.48, 0.2); // under the sleeve to the armpit
+        Q(0.465, 0.17, 0.47, 0.1);
+        L(0.48, -0.6); // side seam, a touch of flare
+        Q(0.485, -0.655, 0.44, -0.66);
     }
     L(0, -0.672); // hem centre
 
@@ -164,7 +165,7 @@ function garmentGeometry(garment) {
         const d = i < poly.length ? 0 : distanceToEdge(x, y, poly);
         const t = Math.min(d / reach, 1);
         const round = Math.sqrt(1 - (1 - t) * (1 - t));
-        const torso = Math.max(0, 1 - (x / 0.47) ** 2) * (y < 0.42 ? 1 : Math.max(0, 1 - (y - 0.42) / 0.2)) * (y > -0.45 ? 1 : 0.75 + 0.25 * Math.max(0, 1 - (-0.45 - y) / 0.22));
+        const torso = Math.max(0, 1 - (x / 0.49) ** 2) * (y < 0.42 ? 1 : Math.max(0, 1 - (y - 0.42) / 0.2)) * (y > -0.45 ? 1 : 0.75 + 0.25 * Math.max(0, 1 - (-0.45 - y) / 0.22));
         const chest = Math.exp(-(((y - 0.18) / 0.32) ** 2)) * 0.025;
         const fold = wrinkle(x, y) * 0.011 * t + Math.max(0, 0.5 - Math.abs(y + 0.62) * 6) * Math.sin(x * 40) * 0.004;
         depth[i] = round * (0.05 + torso * (0.115 + chest)) + fold;
@@ -231,85 +232,6 @@ function shade(hex, amount) {
     return `#${c.getHexString()}`;
 }
 
-function distress(ctx, x, y, w, h, seed = 7) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    let s = seed;
-    const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 2600; i++) {
-        const r = rand() * 3.2 + 0.4;
-        ctx.globalAlpha = 0.25 + rand() * 0.6;
-        ctx.beginPath();
-        ctx.arc(x + rand() * w, y + rand() * h, r, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.restore();
-}
-
-function fitText(ctx, text, font, width) {
-    ctx.font = `200px ${font}`;
-    const w = ctx.measureText(text).width;
-    return (200 * width) / w;
-}
-
-function drawStack(ctx, p, center) {
-    const [cx, top] = toPx(center[0], center[1]);
-    const width = unit(0.36);
-    const lines = ['GLAD', 'TO BE', 'FREE'];
-    let y = top;
-    const grad = ctx.createLinearGradient(0, top, 0, top + unit(0.5));
-    grad.addColorStop(0, p.ink2 || p.ink);
-    grad.addColorStop(1, p.ink);
-    ctx.fillStyle = grad;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    for (const line of lines) {
-        const size = fitText(ctx, line, 'Anton', width);
-        ctx.font = `${size}px Anton`;
-        ctx.fillText(line, cx, y);
-        y += size * 1.12;
-    }
-    distress(ctx, cx - width / 2, top, width, y - top, 11);
-}
-
-function drawFist(ctx, cx, cy, s, color) {
-    ctx.save();
-    ctx.fillStyle = color;
-    ctx.translate(cx, cy);
-    const r = (x, y, w, h, rad) => {
-        ctx.beginPath();
-        ctx.roundRect(x * s, y * s, w * s, h * s, rad * s);
-        ctx.fill();
-    };
-    for (let i = 0; i < 4; i++) r(-0.5 + i * 0.25, -0.62, 0.24, 0.4, 0.1); // knuckles
-    r(-0.5, -0.4, 1, 0.55, 0.12); // fist
-    r(-0.62, -0.32, 0.3, 0.22, 0.1); // thumb
-    r(-0.32, 0.1, 0.64, 0.75, 0.06); // forearm
-    ctx.restore();
-}
-
-function drawFree(ctx, p, center) {
-    const [cx, top] = toPx(center[0], center[1]);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = p.ink;
-    const small = fitText(ctx, 'GLAD TO BE', 'Anton', unit(0.2));
-    ctx.font = `${small}px Anton`;
-    ctx.fillText('GLAD TO BE', cx, top);
-
-    const width = unit(0.36);
-    const big = fitText(ctx, 'FREE', 'Anton', width);
-    ctx.font = `${big}px Anton`;
-    const y = top + small * 1.3;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = big * 0.07;
-    ctx.strokeStyle = shade(p.ink, -0.25);
-    ctx.strokeText('FREE', cx, y + big * 0.03);
-    ctx.fillText('FREE', cx, y);
-    drawFist(ctx, cx, y + big * 1.32, unit(0.07), p.ink);
-    distress(ctx, cx - width / 2, top, width, big * 1.9, 5);
-}
-
 function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -320,12 +242,19 @@ function loadImage(src) {
     });
 }
 
-async function drawMonogram(ctx, p, side) {
+// Where a print sits: centre x, top edge and width, in garment units (the body is
+// about 0.92 wide, shoulder seam at y 0.55, hem at y -0.67).
+function placement(p, img) {
+    const width = p.width ?? 0.46;
+    const [x, y] = toPx((p.x ?? 0) - width / 2, p.top ?? 0.36);
+    const w = unit(width);
+    return { x, y, w, h: (w * img.height) / img.width };
+}
+
+// The GB monogram from img/logo.png (with its (c) mark, as printed), recoloured.
+async function drawMonogram(ctx, p) {
     const img = await loadImage(p.src);
-    const large = p.size === 'large';
-    const w = unit(large ? 0.46 : 0.1);
-    const h = (w * img.height) / img.width;
-    const [x, y] = large ? toPx(-0.23, 0.42) : toPx(side === 'front' ? 0.12 : -0.05, side === 'front' ? 0.4 : 0.52);
+    const { x, y, w, h } = placement(p, img);
     const off = document.createElement('canvas');
     off.width = Math.ceil(w);
     off.height = Math.ceil(h);
@@ -334,44 +263,20 @@ async function drawMonogram(ctx, p, side) {
     o.globalCompositeOperation = 'source-in';
     o.fillStyle = p.ink;
     o.fillRect(0, 0, w, h);
-    o.clearRect(w * 0.9, 0, w * 0.1, h * 0.12); // the (c) mark is for print files, not the garment
     ctx.drawImage(off, x, y);
 }
 
-function drawScript(ctx, p) {
-    ctx.fillStyle = p.ink;
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left';
-    const size = unit(0.2);
-    ctx.font = `${size}px "Pirata One"`;
-    ctx.shadowColor = 'rgba(0,0,0,0.18)';
-    ctx.shadowOffsetY = 3;
-    let [x, y] = toPx(-0.21, 0.2);
-    ctx.fillText('Glad', x, y);
-    ctx.font = `${size * 0.8}px "Pirata One"`;
-    [x, y] = toPx(-0.06, 0.06);
-    ctx.fillText('To', x, y);
-    ctx.font = `${size * 0.9}px "Pirata One"`;
-    [x, y] = toPx(0.04, -0.09);
-    ctx.fillText('Be', x, y);
-    ctx.shadowColor = 'transparent';
-}
-
+// Artwork taken from the product photos (or an original print file), drawn as is.
 async function drawImagePrint(ctx, p) {
     const img = await loadImage(p.image);
-    const w = unit(0.36);
-    const h = (w * img.height) / img.width;
-    const [x, y] = toPx(-0.18, 0.4);
+    const { x, y, w, h } = placement(p, img);
     ctx.drawImage(img, x, y, w, h);
 }
 
-async function drawPrint(ctx, p, side) {
+async function drawPrint(ctx, p) {
     if (!p) return;
     if (p.image) return drawImagePrint(ctx, p);
-    if (p.design === 'stack') return drawStack(ctx, p, [0, 0.42]);
-    if (p.design === 'free') return drawFree(ctx, p, [0, 0.4]);
-    if (p.design === 'monogram') return drawMonogram(ctx, p, side);
-    if (p.design === 'script') return drawScript(ctx, p);
+    if (p.design === 'monogram') return drawMonogram(ctx, p);
 }
 
 function drawGarmentDetails(ctx, spec, poly, side) {
@@ -421,8 +326,8 @@ function drawGarmentDetails(ctx, spec, poly, side) {
     } else {
         ctx.setLineDash([10, 7]);
         for (const sx of [-1, 1]) {
-            [x0, y0] = toPx(sx * 0.585, 0.165);
-            [x1, y1] = toPx(sx * 0.715, 0.26);
+            [x0, y0] = toPx(sx * 0.615, 0.095);
+            [x1, y1] = toPx(sx * 0.745, 0.18);
             ctx.beginPath();
             ctx.moveTo(x0, y0);
             ctx.lineTo(x1, y1);
@@ -460,7 +365,7 @@ async function garmentTexture(spec, poly, side) {
     canvas.height = TEX;
     const ctx = canvas.getContext('2d');
     drawGarmentDetails(ctx, spec, poly, side);
-    await drawPrint(ctx, spec[side], side);
+    await drawPrint(ctx, spec[side]);
 
     // Ink sits on the cotton: a whisper of weave over everything.
     ctx.save();
@@ -524,15 +429,10 @@ function contactShadow() {
 // ---------- viewer ----------
 
 export async function mount(container, spec) {
-    await Promise.all([
-        document.fonts?.load('200px Anton'),
-        document.fonts?.load('200px "Pirata One"'),
-    ]).catch(() => {});
-
     const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMapping = NeutralToneMapping; // keeps the fabric colours true to the photos
     renderer.toneMappingExposure = 0.95;
     renderer.domElement.className = 'h-full w-full';
     renderer.domElement.style.touchAction = 'none';
