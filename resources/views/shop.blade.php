@@ -379,6 +379,8 @@
         </div>
     </div>
 
+    <x-reel-strip :reels="$reels ?? []" />
+
     <div class="mt-6 grid gap-5 lg:grid-cols-12">
         <div
             x-show="mobileFiltersOpen"
