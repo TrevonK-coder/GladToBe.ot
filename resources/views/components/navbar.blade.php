@@ -108,6 +108,7 @@
             'active' => request()->routeIs('superadmin.audit.*') || request()->routeIs('superadmin.health.*'),
             'children' => [
                 ['label' => 'Health', 'url' => route('superadmin.health.index')],
+                ['label' => 'House applications', 'url' => route('superadmin.house-applications.index')],
             ],
         ],
         ['label' => 'Events', 'url' => route('admin.events.index'), 'active' => request()->routeIs('admin.events.*')],
@@ -191,6 +192,7 @@
                 ['label' => 'Dashboard', 'url' => route('superadmin.dashboard'), 'active' => request()->routeIs('superadmin.dashboard')],
                 ['label' => 'Audit', 'url' => route('superadmin.audit.index'), 'active' => request()->routeIs('superadmin.audit.*')],
                 ['label' => 'Health', 'url' => route('superadmin.health.index'), 'active' => request()->routeIs('superadmin.health.*')],
+                ['label' => 'House applications', 'url' => route('superadmin.house-applications.index'), 'active' => request()->routeIs('superadmin.house-applications.*')],
             ],
         ],
         [
@@ -264,7 +266,7 @@
         ['label' => 'Home', 'url' => route('home'), 'active' => request()->routeIs('home')],
         ['label' => 'Shop', 'url' => route('shop'), 'active' => request()->routeIs('shop')],
         ['label' => 'Events', 'url' => route('events.index'), 'active' => request()->routeIs('events.*')],
-        ['label' => 'Vendors', 'url' => route('vendors.index'), 'active' => request()->routeIs('vendors.index')],
+        ['label' => 'Houses', 'url' => route('houses'), 'active' => request()->routeIs('houses', 'vendors.*')],
     ];
 
     if ($isCustomer) {

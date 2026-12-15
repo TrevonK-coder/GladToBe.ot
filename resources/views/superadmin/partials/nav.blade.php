@@ -3,7 +3,7 @@
     $menuMap = [
         'users' => ['users', 'admins', 'roles'],
         'payments' => ['payments', 'payment-transactions', 'withdrawals'],
-        'operations' => ['events', 'ticketing-logic', 'product-categories', 'analytics', 'email-campaigns', 'audit', 'health'],
+        'operations' => ['events', 'ticketing-logic', 'product-categories', 'analytics', 'email-campaigns', 'audit', 'health', 'house-applications'],
         'global-settings' => ['settings', 'pickup-locations', 'payment-methods'],
     ];
 
@@ -61,6 +61,7 @@
             <a href="{{ route('admin.email-campaigns.index') }}" @click="openDock = null" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0]">Email Campaigns</a>
             <a href="{{ route('superadmin.audit.index') }}" @click="openDock = null" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0]">Audit</a>
             <a href="{{ route('superadmin.health.index') }}" @click="openDock = null" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0]">Health</a>
+            <a href="{{ route('superadmin.house-applications.index') }}" @click="openDock = null" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0]">House applications</a>
         </div>
 
         <div x-show="openDock === 'global-settings'" x-transition class="flex flex-wrap gap-2">

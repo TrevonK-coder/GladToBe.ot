@@ -33,6 +33,7 @@ use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\TicketInstance;
 use App\Models\TicketAuditLog;
+use App\Models\HouseApplication;
 use App\Notifications\VendorNewOrderNotification;
 use App\Notifications\VendorSupportTicketNotification;
 use App\Notifications\VendorWithdrawalStatusNotification;
@@ -727,6 +728,63 @@ Route::get('/newsletter/unsubscribe/{token}', function (Request $request, string
 
     return redirect()->route('home')->with('success', 'You have been unsubscribed successfully.');
 })->name('newsletter.unsubscribe');
+
+// Houses: the Glad To Be house line plus one house (store) per family member.
+Route::get('/houses', function () {
+    $family = collect(config('houses.family', []));
+    $names = $family->map(fn (array $m) => Str::lower($m['store_name']))->all();
+
+    $stores = User::query()
+        ->where('role', 'vendor')
+        ->where('is_active', true)
+        ->whereNotNull('vendor_approved_at')
+        ->where(function ($q) use ($names) {
+            $q->whereIn(\DB::raw('lower(vendor_store_name)'), $names)
+              ->orWhere('vendor_username', 'gladtobe');
+        })
+        ->withCount(['vendorProducts as live_products_count' => fn ($q) => $q->where('is_active', true)])
+        ->get();
+
+    $houseLine = $stores->firstWhere('vendor_username', 'gladtobe');
+
+    $members = $family->map(function (array $m) use ($stores) {
+        $store = $stores->first(fn (User $u) => Str::lower((string) $u->vendor_store_name) === Str::lower($m['store_name']));
+        $words = collect(preg_split('/\s+/', trim(preg_replace('/^GTB\s+/i', '', $m['store_name']))))->filter();
+
+        return [
+            'name' => $m['store_name'],
+            'title' => $m['title'] ?: ($store?->vendor_tagline ?: null),
+            'initials' => Str::upper($words->count() > 1 ? $words->take(2)->map(fn ($w) => Str::substr($w, 0, 1))->implode('') : Str::substr((string) $words->first(), 0, 2)),
+            'live' => $store && $store->live_products_count > 0,
+            'url' => $store ? route('vendors.show', ['slug' => $store->vendorProfileSlug()]) : null,
+        ];
+    });
+
+    return view('houses', [
+        'houseLine' => $houseLine,
+        'members' => $members,
+    ]);
+})->name('houses');
+
+Route::post('/houses/apply', function (Request $request) {
+    $validated = $request->validate([
+        'brand_name' => ['required', 'string', 'max:120'],
+        'contact_name' => ['required', 'string', 'max:120'],
+        'email' => ['required', 'email', 'max:255'],
+        'socials' => ['nullable', 'string', 'max:500'],
+        'makes' => ['required', 'string', 'max:1500'],
+        'region' => ['required', Rule::in(['KE', 'CA'])],
+        'website' => ['prohibited'], // honeypot
+    ]);
+
+    HouseApplication::query()->create([
+        ...collect($validated)->except('website')->all(),
+        'status' => 'new',
+        'user_id' => $request->user()?->id,
+    ]);
+
+    return redirect()->to(route('houses') . '#apply')->with('house_applied', true);
+})->middleware('throttle:5,10')->name('houses.apply');
 
 Route::get('/vendors', function () {
     $vendors = User::query()
@@ -3256,6 +3314,19 @@ Route::post('/logout', function (Request $request) {
 })->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/house-applications', function () {
+        return view('superadmin.house-applications', [
+            'applications' => HouseApplication::query()->latest()->paginate(30),
+        ]);
+    })->name('house-applications.index');
+
+    Route::patch('/house-applications/{application}', function (Request $request, HouseApplication $application) {
+        $validated = $request->validate(['status' => ['required', Rule::in(HouseApplication::STATUSES)]]);
+        $application->update($validated);
+
+        return back()->with('success', 'Application updated.');
+    })->name('house-applications.update');
+
     Route::get('/dashboard', function () {
         $admins = User::query()->where('role', 'admin')->orderBy('name')->get();
         $vendors = User::query()->where('role', 'vendor')->orderByDesc('created_at')->get();
