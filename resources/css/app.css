@@ -399,3 +399,21 @@
         transition: none;
     }
 }
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* "Spin it in 3D" pill: a slow glow so shoppers notice it without it shouting. */
+.spin3d-btn {
+    animation: spin3d-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes spin3d-glow {
+    0%, 100% { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(234, 97, 163, 0.55); }
+    50% { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(234, 97, 163, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spin3d-btn { animation: none; }
+}

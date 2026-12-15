@@ -474,7 +474,16 @@
                         <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#151216]">
                             <a :href="product.url" class="absolute inset-0" :aria-label="product.name">
                                 <img :src="product.image" :alt="product.name" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                                <template x-if="(product.gallery || []).length > 1">
+                                    <img :src="product.gallery[1]" alt="" loading="lazy" class="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition duration-700 group-hover:scale-105 group-hover:opacity-100 md:block" />
+                                </template>
                             </a>
+                            <template x-if="product.mockup_3d">
+                                <span class="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA] backdrop-blur">
+                                    <svg class="h-3.5 w-3.5 text-[#EA61A3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
+                                    3D
+                                </span>
+                            </template>
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent"></div>
                             <template x-if="discount(product) > 0">
                                 <span class="pointer-events-none absolute left-2 top-2 rounded-full bg-[#EA61A3] px-2 py-0.5 text-[11px] font-extrabold text-[#0B0A0C]" x-text="`-${discount(product)}%`"></span>

@@ -297,6 +297,7 @@ class MarketplaceCatalog
             'ticket_max_per_order' => $product->ticket_max_per_order,
             'image' => asset($imagePath),
             'gallery' => $gallery,
+            'mockup_3d' => self::mockup3d((string) $product->name),
             'variation_options' => $variationOptions,
             'rating' => round($rating, 1),
             'sold' => $unitsSold,
@@ -307,6 +308,40 @@ class MarketplaceCatalog
             ])),
             // Reviews stay empty until buyers can leave real ones.
             'reviews' => [],
+        ];
+    }
+
+    /**
+     * The interactive 3D mockup for a product (config/mockups.php), with asset URLs resolved,
+     * or null when the product only has photos.
+     */
+    public static function mockup3d(string $name): ?array
+    {
+        $mockup = (config('mockups.products') ?? [])[$name] ?? null;
+        if (! is_array($mockup)) {
+            return null;
+        }
+
+        foreach (['front', 'back'] as $side) {
+            $print = $mockup[$side] ?? null;
+            if (! is_array($print)) {
+                $mockup[$side] = null;
+                continue;
+            }
+            if (($print['design'] ?? null) === 'monogram') {
+                $print['src'] = asset('img/logo.png');
+            }
+            if (! empty($print['image'])) {
+                $print['image'] = asset($print['image']);
+            }
+            $mockup[$side] = $print;
+        }
+
+        return [
+            'garment' => in_array($mockup['garment'] ?? 'tee', ['tee', 'crew'], true) ? $mockup['garment'] : 'tee',
+            'color' => (string) ($mockup['color'] ?? '#EDEBE6'),
+            'front' => $mockup['front'],
+            'back' => $mockup['back'],
         ];
     }
 }

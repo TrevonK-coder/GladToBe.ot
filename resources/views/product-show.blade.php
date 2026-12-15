@@ -24,6 +24,38 @@
         heartActive: false,
         adding: false,
         productName: @js($product['name']),
+        mockup: @js($product['mockup_3d'] ?? null),
+        show3d: false,
+        loading3d: false,
+        failed3d: false,
+        side: 'front',
+        spinning: true,
+        viewer: null,
+        async open3d() {
+            this.show3d = true;
+            if (this.viewer || this.loading3d) return;
+            this.loading3d = true;
+            this.failed3d = false;
+            try {
+                this.viewer = await window.gtbMount3d(this.$refs.stage, this.mockup);
+            } catch (error) {
+                console.error('3D viewer failed', error);
+                this.failed3d = true;
+            } finally {
+                this.loading3d = false;
+            }
+        },
+        close3d() {
+            this.show3d = false;
+        },
+        turn(side) {
+            this.side = side;
+            this.spinning = false;
+            this.viewer?.view(side);
+        },
+        toggleSpin() {
+            this.spinning = this.viewer ? this.viewer.spin() : !this.spinning;
+        },
         init() {
             this.missing = this.optionTitles.slice();
         },
@@ -131,11 +163,42 @@
                         </div>
                     @endforeach
                 </div>
+                @if (!empty($product['mockup_3d']))
+                    {{-- Interactive 3D mockup: three.js loads only when opened; photos stay underneath --}}
+                    <div x-show="show3d" x-transition.opacity.duration.250ms x-cloak class="absolute inset-0 z-[5] overflow-hidden bg-[radial-gradient(120%_80%_at_50%_18%,#2B2129_0%,#151216_55%,#0B0A0C_100%)] md:rounded-3xl">
+                        <div x-ref="stage" class="absolute inset-x-0 bottom-[4.5rem] top-[6.5rem] md:bottom-16 md:top-0" aria-label="3D view of {{ $product['name'] }}. Drag to turn, pinch or scroll to zoom."></div>
+                        <div x-show="loading3d" class="absolute inset-0 grid place-items-center">
+                            <div class="flex flex-col items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-[#BAAFA5]">
+                                <span class="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-[#EA61A3]"></span>
+                                Building your fit
+                            </div>
+                        </div>
+                        <p x-show="failed3d" class="absolute inset-0 grid place-items-center px-8 text-center text-sm text-[#BAAFA5]">3D needs WebGL, which this browser has turned off. The photos are just behind.</p>
+                        <div x-show="!loading3d && !failed3d" class="absolute inset-x-0 bottom-6 flex justify-center md:bottom-5">
+                            <div class="flex items-center gap-1 rounded-full border border-white/10 bg-black/55 p-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#F5F1EA] backdrop-blur">
+                                <button type="button" @click="turn('front')" class="rounded-full px-3.5 py-2 transition" :class="side === 'front' && !spinning ? 'bg-[#F5F1EA] text-[#0B0A0C]' : 'hover:bg-white/10'">Front</button>
+                                <button type="button" @click="turn('back')" class="rounded-full px-3.5 py-2 transition" :class="side === 'back' && !spinning ? 'bg-[#F5F1EA] text-[#0B0A0C]' : 'hover:bg-white/10'">Back</button>
+                                <button type="button" @click="toggleSpin()" class="rounded-full px-3.5 py-2 transition" :class="spinning ? 'bg-[#EA61A3] text-[#0B0A0C]' : 'hover:bg-white/10'">Spin</button>
+                            </div>
+                        </div>
+                        <p x-show="!loading3d && !failed3d" class="pointer-events-none absolute inset-x-0 bottom-[4.6rem] hidden text-center md:block text-[10px] font-bold uppercase tracking-[0.2em] text-white/45 md:bottom-[4.6rem]">Drag to turn · pinch to zoom</p>
+                        <button type="button" @click="close3d()" class="absolute left-4 top-28 z-10 inline-flex h-10 items-center gap-2 rounded-full bg-black/55 px-4 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#F5F1EA] backdrop-blur transition hover:bg-black/75 md:left-4 md:top-4" aria-label="Back to photos">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+                            Photos
+                        </button>
+                    </div>
+
+                    <button type="button" x-show="!show3d" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d()" @touchstart.once.passive="window.gtbPrefetch3d()" class="spin3d-btn absolute bottom-10 left-4 z-10 inline-flex h-11 items-center gap-2 rounded-full bg-[#F5F1EA] pl-3 pr-4 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0B0A0C] shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition hover:bg-[#EA61A3] md:bottom-5 md:left-5">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
+                        Spin it in 3D
+                    </button>
+                @endif
+
                 <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0B0A0C] to-transparent md:hidden"></div>
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0A0C] to-transparent md:hidden"></div>
 
                 @if (count($product['gallery']) > 1)
-                    <div class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 md:hidden">
+                    <div x-show="!show3d" class="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 md:hidden">
                         @foreach ($product['gallery'] as $index => $image)
                             <button type="button" @click="goTo({{ $index }})" class="h-1.5 rounded-full transition-all" :class="activeIndex === {{ $index }} ? 'w-6 bg-[#F5F1EA]' : 'w-1.5 bg-white/40'" aria-label="Show image {{ $index + 1 }}"></button>
                         @endforeach
@@ -152,8 +215,14 @@
 
             @if (count($product['gallery']) > 1)
                 <div class="mt-3 hidden grid-cols-5 gap-3 md:grid">
+                    @if (!empty($product['mockup_3d']))
+                        <button type="button" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d()" class="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl bg-[radial-gradient(circle_at_50%_30%,#2B2129,#151216)] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA] ring-1 transition" :class="show3d ? 'ring-[#EA61A3]' : 'ring-white/10 hover:ring-white/30'">
+                            <svg class="h-6 w-6 text-[#EA61A3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
+                            3D
+                        </button>
+                    @endif
                     @foreach ($product['gallery'] as $index => $image)
-                        <button type="button" @click="goTo({{ $index }})" class="aspect-square overflow-hidden rounded-xl ring-1 transition" :class="activeIndex === {{ $index }} ? 'ring-[#EA61A3]' : 'ring-white/10 hover:ring-white/30'">
+                        <button type="button" @click="close3d(); goTo({{ $index }})" class="aspect-square overflow-hidden rounded-xl ring-1 transition" :class="!show3d && activeIndex === {{ $index }} ? 'ring-[#EA61A3]' : 'ring-white/10 hover:ring-white/30'">
                             <img src="{{ $image }}" alt="" class="h-full w-full object-cover" loading="lazy">
                         </button>
                     @endforeach
