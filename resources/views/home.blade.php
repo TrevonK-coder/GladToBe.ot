@@ -267,7 +267,10 @@
         <p class="text-[11px] font-extrabold uppercase tracking-[0.32em]">For creators</p>
         <h2 class="poster mt-2 max-w-xl text-5xl md:text-7xl">Sell your merch here.</h2>
         <p class="mt-3 max-w-lg text-[15px] font-medium">Open a store, list tees or tickets, get paid to M-Pesa. Glad To Be handles the storefront and checkout.</p>
-        <a href="{{ route('vendor.register') }}" class="mt-6 inline-flex h-12 items-center rounded-full bg-[#0B0A0C] px-7 text-sm font-bold text-[#F5F1EA] transition hover:bg-black">Open a store</a>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{{ route('vendor.register') }}" class="inline-flex h-12 items-center rounded-full bg-[#0B0A0C] px-7 text-sm font-bold text-[#F5F1EA] transition hover:bg-black">Open a store</a>
+            <a href="{{ route('houses') }}" class="inline-flex h-12 items-center rounded-full border-2 border-[#0B0A0C] px-7 text-sm font-bold text-[#0B0A0C] transition hover:bg-[#0B0A0C] hover:text-[#F5F1EA]">Meet the houses</a>
+        </div>
     </div>
 </section>
 
