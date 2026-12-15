@@ -44,6 +44,48 @@
             <button type="submit" class="lux-btn-primary w-full rounded-lg py-2.5 text-sm">Sign in</button>
         </form>
 
+        @if (!empty($gladToBuild))
+            <div class="mt-6 rounded-xl border border-[#E74F98]/35 bg-[#140d12] p-4" x-data="gtbSignIn()">
+                <p class="text-xs uppercase tracking-[0.16em] text-[#E74F98]">GTB family</p>
+                <p class="mt-1 text-sm text-[#CFC1B4]">In the Glad To Be group or on the Glad To Build team? Sign in with that account and your store comes with it.</p>
+                <form class="mt-3 space-y-3" @submit.prevent="go">
+                    <input x-model="email" type="email" required autocomplete="username" placeholder="Glad To Build email" class="h-11 w-full rounded-lg border border-[#312531] bg-[#111111] px-3 text-sm text-[#EDE7E2] focus:border-[#E74F98]/55 focus:outline-none">
+                    <input x-model="password" type="password" required autocomplete="current-password" placeholder="Glad To Build password" class="h-11 w-full rounded-lg border border-[#312531] bg-[#111111] px-3 text-sm text-[#EDE7E2] focus:border-[#E74F98]/55 focus:outline-none">
+                    <p x-show="error" x-text="error" x-cloak class="text-xs text-[#F2B9B9]"></p>
+                    <button type="submit" :disabled="busy" class="w-full rounded-lg border border-[#E74F98]/60 py-2.5 text-sm text-white transition hover:bg-[#E74F98]/15 disabled:opacity-60" x-text="busy ? 'Signing in…' : 'Sign in with Glad To Build'"></button>
+                </form>
+                <form x-ref="handoff" action="{{ route('gladtobuild.login') }}" method="POST" class="hidden">
+                    @csrf
+                    <input type="hidden" name="access_token" x-ref="token">
+                </form>
+            </div>
+            <script>
+                function gtbSignIn() {
+                    return {
+                        email: '', password: '', busy: false, error: '',
+                        async go() {
+                            this.busy = true; this.error = '';
+                            try {
+                                const res = await fetch(@js(rtrim(config('services.gladtobuild.url'), '/')) + '/auth/v1/token?grant_type=password', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', apikey: @js(config('services.gladtobuild.key')) },
+                                    body: JSON.stringify({ email: this.email.trim(), password: this.password })
+                                });
+                                const data = await res.json().catch(() => ({}));
+                                if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || 'Wrong email or password.');
+                                this.$refs.token.value = data.access_token;
+                                this.password = '';
+                                this.$refs.handoff.submit();
+                            } catch (e) {
+                                this.error = e.message || 'Could not sign in. Try again.';
+                                this.busy = false;
+                            }
+                        }
+                    };
+                }
+            </script>
+        @endif
+
         <p class="mt-4 text-center text-sm text-[#ACA197]">No account yet? <a href="{{ route('register') }}" class="text-[#CFC1B4] hover:text-[#DED4CB]">Sign up</a></p>
 
         @if (!empty($socialProviders) && count($socialProviders) > 0)
@@ -57,11 +99,6 @@
             </div>
         @endif
 
-        <div class="mt-6 rounded-lg border border-[#312531] bg-[#0e0e0e] p-4 text-xs text-[#A89C91]">
-            <p class="font-semibold text-[#CFC1B4]">Vendor test accounts</p>
-            <p class="mt-1">Email: <span class="text-[#DED4CB]">vendor1@gtb.local</span> / Password: <span class="text-[#DED4CB]">123456</span></p>
-            <p class="mt-1">Email: <span class="text-[#DED4CB]">vendor2@gtb.local</span> / Password: <span class="text-[#DED4CB]">123456</span></p>
-        </div>
     </div>
 </section>
 @endsection

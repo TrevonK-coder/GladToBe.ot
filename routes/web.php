@@ -2099,6 +2099,44 @@ Route::get('/account', function (Request $request) {
     return redirect()->route('login');
 })->name('account');
 
+// Sign in with Glad To Build (TrendSync / hub account). The page reads a token the
+// hub may pass in the URL fragment; the form posts the token, which the server
+// verifies with Supabase before signing the person in.
+Route::get('/auth/gladtobuild', function () {
+    return view('auth.gladtobuild');
+})->name('gladtobuild.handoff');
+
+Route::post('/auth/gladtobuild', function (Request $request, \App\Services\GladToBuildAuth $gtb) {
+    $request->validate(['access_token' => ['required', 'string', 'max:4096']]);
+
+    $account = $gtb->lookup((string) $request->input('access_token'));
+
+    if (! $account) {
+        return redirect()->route('login')->withErrors([
+            'email' => 'Could not confirm that Glad To Build account. Check the email is confirmed and try again.',
+        ]);
+    }
+
+    $user = $gtb->syncUser($account);
+
+    if (! $user->is_active) {
+        return redirect()->route('login')->withErrors([
+            'email' => 'This account is deactivated. Please contact support.',
+        ]);
+    }
+
+    $user->update([
+        'last_login_at' => now(),
+        'last_login_ip' => (string) $request->ip(),
+        'last_login_user_agent' => Str::limit((string) $request->userAgent(), 255, ''),
+    ]);
+
+    Auth::login($user, true);
+    $request->session()->regenerate();
+
+    return redirect()->route('account');
+})->middleware('throttle:10,1')->name('gladtobuild.login');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () {
         $socialProviders = collect(['google', 'twitter'])
@@ -2114,6 +2152,7 @@ Route::middleware('guest')->group(function () {
 
         return view('auth.login', [
             'socialProviders' => $socialProviders,
+            'gladToBuild' => app(\App\Services\GladToBuildAuth::class)->enabled(),
         ]);
     })->name('login');
 
