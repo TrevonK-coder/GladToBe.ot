@@ -5,7 +5,9 @@ window.Alpine = Alpine;
 
 // Product page "Spin it in 3D": three.js is split into its own chunk and only
 // downloaded when a shopper opens the viewer.
-window.gtbMount3d = (el, spec) => import('./mockup3d.js').then((m) => m.mount(el, spec));
-window.gtbPrefetch3d = () => import('./mockup3d.js');
+// Products with a turning video (spec.video) get the photo-real turntable instead.
+window.gtbMount3d = (el, spec) =>
+    (spec?.video ? import('./turntable.js') : import('./mockup3d.js')).then((m) => m.mount(el, spec));
+window.gtbPrefetch3d = (spec) => (spec?.video ? import('./turntable.js') : import('./mockup3d.js'));
 
 Alpine.start();
