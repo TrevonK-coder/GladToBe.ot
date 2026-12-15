@@ -10,10 +10,10 @@
         'active' => 'roles',
     ])
 
-    <div class="overflow-x-auto rounded-xl border border-[#2f2618] bg-[#0f0f0f]">
+    <div class="overflow-x-auto rounded-xl border border-[#281F28] bg-[#0f0f0f]">
         <table class="min-w-full text-sm">
             <thead>
-                <tr class="border-b border-[#2f2618] text-left text-xs uppercase tracking-[0.14em] text-[#9f8f67]">
+                <tr class="border-b border-[#281F28] text-left text-xs uppercase tracking-[0.14em] text-[#8B807B]">
                     <th class="px-3 py-3">Admin</th>
                     <th class="px-3 py-3">Commission Control</th>
                     <th class="px-3 py-3">Vendor Approval</th>
@@ -22,25 +22,25 @@
             </thead>
             <tbody>
                 @forelse ($admins as $admin)
-                    <tr class="border-b border-[#1f1a12] text-[#E7D8B0]">
+                    <tr class="border-b border-[#1B161B] text-[#D5CBC2]">
                         <td class="px-3 py-3">
                             <p class="font-semibold">{{ $admin->name }}</p>
-                            <p class="text-xs text-[#B8A679]">{{ $admin->email }}</p>
+                            <p class="text-xs text-[#A19690]">{{ $admin->email }}</p>
                         </td>
                         <td class="px-3 py-3">{{ $admin->can_manage_commission ? 'Yes' : 'No' }}</td>
                         <td class="px-3 py-3">{{ $admin->can_approve_vendors ? 'Yes' : 'No' }}</td>
                         <td class="px-3 py-3">
                             <form action="{{ route('superadmin.admins.permissions.update', $admin) }}" method="POST" class="flex flex-wrap items-center gap-3">
                                 @csrf
-                                <label class="inline-flex items-center gap-1 text-xs text-[#D8C79C]"><input type="hidden" name="can_manage_commission" value="0"><input type="checkbox" name="can_manage_commission" value="1" @checked($admin->can_manage_commission) class="accent-[#D4AF37]">Commission</label>
-                                <label class="inline-flex items-center gap-1 text-xs text-[#D8C79C]"><input type="hidden" name="can_approve_vendors" value="0"><input type="checkbox" name="can_approve_vendors" value="1" @checked($admin->can_approve_vendors) class="accent-[#D4AF37]">Approval</label>
-                                <button class="rounded-lg border border-[#D4AF37]/40 bg-[#1a150d] px-3 py-1 text-xs text-[#EFD792]">Save</button>
+                                <label class="inline-flex items-center gap-1 text-xs text-[#C4B9B0]"><input type="hidden" name="can_manage_commission" value="0"><input type="checkbox" name="can_manage_commission" value="1" @checked($admin->can_manage_commission) class="accent-[#E74F98]">Commission</label>
+                                <label class="inline-flex items-center gap-1 text-xs text-[#C4B9B0]"><input type="hidden" name="can_approve_vendors" value="0"><input type="checkbox" name="can_approve_vendors" value="1" @checked($admin->can_approve_vendors) class="accent-[#E74F98]">Approval</label>
+                                <button class="rounded-lg border border-[#E74F98]/40 bg-[#161116] px-3 py-1 text-xs text-[#CEC0B3]">Save</button>
                             </form>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-3 py-6 text-center text-[#BCA97D]">No admins found.</td>
+                        <td colspan="4" class="px-3 py-6 text-center text-[#A89C91]">No admins found.</td>
                     </tr>
                 @endforelse
             </tbody>

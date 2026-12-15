@@ -576,19 +576,22 @@
     "
     class="fixed inset-x-0 top-0 z-50"
 >
-    <nav class="mx-auto mt-3 w-[95%] max-w-7xl rounded-2xl border border-[#D4AF37]/30 px-4 py-3 backdrop-blur-xl transition-all duration-300 md:px-6" :class="scrolled ? 'bg-[#090909]/90 shadow-[0_12px_40px_rgba(0,0,0,0.55)]' : 'bg-[#121212]/65'">
+    <nav class="mx-auto mt-3 w-[95%] max-w-7xl rounded-2xl border border-[#E74F98]/30 px-4 py-3 backdrop-blur-xl transition-all duration-300 md:px-6" :class="scrolled ? 'bg-[#090909]/90 shadow-[0_12px_40px_rgba(0,0,0,0.55)]' : 'bg-[#121212]/65'">
         <div class="flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="brand-pulse text-2xl font-extrabold tracking-[0.22em] text-[#F6D277]">GTB</a>
+            <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-2.5" aria-label="Glad To Be home">
+                <img src="{{ asset('img/logo.png') }}" alt="" class="h-9 w-9 rounded-xl bg-white object-contain p-1 shadow-[0_0_24px_rgba(234,97,163,0.35)] transition group-hover:rotate-[-6deg]">
+                <span class="blackletter text-[1.65rem] leading-none text-[#F5F1EA]">Glad <span class="text-[#EA61A3]">To</span> Be</span>
+            </a>
 
             <ul class="hidden items-center gap-5 lg:flex">
                 @foreach ($isVendorArea ? $vendorLinks : ($isSuperAdminArea ? $superAdminLinks : ($isAdminArea ? $adminLinks : $links)) as $link)
                     <li class="group relative">
-                        <a href="{{ $link['url'] }}" class="text-sm font-medium transition {{ $link['active'] ? 'text-[#F6D277]' : 'text-[#D9CFB1] hover:text-[#F7DA87]' }}">{{ $link['label'] }}</a>
+                        <a href="{{ $link['url'] }}" class="text-sm font-medium transition {{ $link['active'] ? 'text-[#F5B3D3]' : 'text-[#CCC5BE] hover:text-[#CDBEB1]' }}">{{ $link['label'] }}</a>
                         @if (!empty($link['children']))
-                            <div class="pointer-events-none absolute left-1/2 top-full z-50 mt-2 w-max -translate-x-1/2 rounded-xl border border-[#3a2f1c] bg-[#0f0f0f]/95 p-2 opacity-0 shadow-xl transition group-hover:pointer-events-auto group-hover:opacity-100">
+                            <div class="pointer-events-none absolute left-1/2 top-full z-50 mt-2 w-max -translate-x-1/2 rounded-xl border border-[#312531] bg-[#0f0f0f]/95 p-2 opacity-0 shadow-xl transition group-hover:pointer-events-auto group-hover:opacity-100">
                                 <div class="flex flex-wrap gap-2">
                                     @foreach ($link['children'] as $child)
-                                        <a href="{{ $child['url'] }}" class="rounded-full border border-[#3a2f1c] bg-[#111111] px-3 py-1 text-xs text-[#CDBB92] transition hover:border-[#D4AF37]/50 hover:text-[#F3D990]">{{ $child['label'] }}</a>
+                                        <a href="{{ $child['url'] }}" class="rounded-full border border-[#312531] bg-[#111111] px-3 py-1 text-xs text-[#BAAFA5] transition hover:border-[#E74F98]/50 hover:text-[#CFC1B4]">{{ $child['label'] }}</a>
                                     @endforeach
                                 </div>
                             </div>
@@ -606,17 +609,17 @@
                         @focus="searchOpen = true"
                         @click.away="searchOpen = false"
                         placeholder="Search products..."
-                        class="h-10 w-full rounded-full border border-[#3a2f1c] bg-[#101010]/90 px-4 text-sm text-[#F4E7BE] placeholder:text-[#9e8f69] focus:border-[#D4AF37]/55 focus:outline-none"
+                        class="h-10 w-full rounded-full border border-[#312531] bg-[#101010]/90 px-4 text-sm text-[#E1D8D1] placeholder:text-[#8B817C] focus:border-[#E74F98]/55 focus:outline-none"
                     >
                 </form>
 
-                <div x-show="searchOpen && filteredSearch().length > 0" x-transition class="absolute left-0 right-0 top-12 z-50 rounded-xl border border-[#3a2f1c] bg-[#0f0f0f] p-2 shadow-xl">
+                <div x-show="searchOpen && filteredSearch().length > 0" x-transition class="absolute left-0 right-0 top-12 z-50 rounded-xl border border-[#312531] bg-[#0f0f0f] p-2 shadow-xl">
                     <template x-for="item in filteredSearch()" :key="item.url">
-                        <a :href="item.url" class="flex items-center gap-3 rounded-lg p-2 transition hover:bg-[#17140e]">
+                        <a :href="item.url" class="flex items-center gap-3 rounded-lg p-2 transition hover:bg-[#151015]">
                             <img :src="item.image" :alt="item.name" class="h-10 w-10 rounded-md object-cover">
                             <div class="min-w-0">
-                                <p class="truncate text-sm text-[#F3E8C2]" x-text="item.name"></p>
-                                <p class="text-xs text-[#C6B58D]" x-text="`Ksh ${item.price}`"></p>
+                                <p class="truncate text-sm text-[#E3DAD2]" x-text="item.name"></p>
+                                <p class="text-xs text-[#B3A9A0]" x-text="`Ksh ${item.price}`"></p>
                             </div>
                         </a>
                     </template>
@@ -626,64 +629,64 @@
             <div class="hidden items-center gap-2 lg:flex" @if($isVendorArea || $isAdminArea || $isSuperAdminArea) style="display: none;" @endif>
                 @if ($isCustomer)
                     <div class="relative">
-                        <button @click="customerNotificationOpen = !customerNotificationOpen" type="button" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
+                        <button @click="customerNotificationOpen = !customerNotificationOpen" type="button" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.857 17.082a23.848 23.848 0 0 1 5.454 1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.142 23.826 23.826 0 0 1 5.454-1.31m5.715 0a24.255 24.255 0 0 0-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span x-show="customerNotificationUnreadCount > 0" x-text="customerNotificationUnreadCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                         </button>
 
-                        <div x-show="customerNotificationOpen" @click.away="customerNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[22rem] rounded-xl border border-[#3a2f1c] bg-[#0f0f0f] p-3 shadow-xl">
+                        <div x-show="customerNotificationOpen" @click.away="customerNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[22rem] rounded-xl border border-[#312531] bg-[#0f0f0f] p-3 shadow-xl">
                             <div class="mb-2 flex items-center justify-between">
-                                <p class="text-sm font-semibold text-[#F4E8C0]">Notifications</p>
-                                <button x-show="customerNotificationUnreadCount > 0" @click.prevent="markAllCustomerNotificationsRead()" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark all read</button>
+                                <p class="text-sm font-semibold text-[#E2D9D2]">Notifications</p>
+                                <button x-show="customerNotificationUnreadCount > 0" @click.prevent="markAllCustomerNotificationsRead()" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark all read</button>
                             </div>
 
                             <div class="max-h-80 space-y-2 overflow-y-auto pr-1">
                                 <template x-for="item in customerNotificationItems" :key="item.id">
-                                    <div class="rounded-lg border border-[#2f2618] bg-[#111111] p-3 transition" :class="isFreshCustomerNotification(item.id) ? 'ring-1 ring-[#D4AF37]/50 bg-[#17130d] animate-pulse' : ''">
-                                        <p class="text-xs font-semibold text-[#F3E8C2]" x-text="item.title"></p>
-                                        <p class="mt-1 text-xs text-[#B8A679]" x-text="item.message"></p>
+                                    <div class="rounded-lg border border-[#281F28] bg-[#111111] p-3 transition" :class="isFreshCustomerNotification(item.id) ? 'ring-1 ring-[#E74F98]/50 bg-[#141014] animate-pulse' : ''">
+                                        <p class="text-xs font-semibold text-[#E3DAD2]" x-text="item.title"></p>
+                                        <p class="mt-1 text-xs text-[#A19690]" x-text="item.message"></p>
                                         <div class="mt-2 flex items-center justify-between gap-2">
-                                            <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]" x-text="item.action_label || 'Open'"></a>
+                                            <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]" x-text="item.action_label || 'Open'"></a>
                                             <template x-if="!item.action_url">
                                                 <span></span>
                                             </template>
-                                            <button x-show="!item.read_at" @click.prevent="markCustomerNotificationRead(item.id)" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark read</button>
+                                            <button x-show="!item.read_at" @click.prevent="markCustomerNotificationRead(item.id)" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark read</button>
                                             <template x-if="item.read_at">
-                                                <span class="text-[11px] text-[#7f7254]">Read</span>
+                                                <span class="text-[11px] text-[#706763]">Read</span>
                                             </template>
                                         </div>
                                     </div>
                                 </template>
 
                                 <template x-if="customerNotificationItems.length === 0">
-                                    <p class="rounded-lg border border-[#2f2618] bg-[#111111] px-3 py-4 text-center text-xs text-[#BCA97D]">No notifications yet.</p>
+                                    <p class="rounded-lg border border-[#281F28] bg-[#111111] px-3 py-4 text-center text-xs text-[#A89C91]">No notifications yet.</p>
                                 </template>
                             </div>
                         </div>
                     </div>
                 @endif
 
-                <a href="{{ route('wishlist.index') }}" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Wishlist">
+                <a href="{{ route('wishlist.index') }}" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Wishlist">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z"/></svg>
                     <span x-show="wishlistCount > 0" x-text="wishlistCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                 </a>
-                <a href="{{ route('cart.index') }}" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" :class="cartBump ? 'cart-bump' : ''" aria-label="Cart">
+                <a href="{{ route('cart.index') }}" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" :class="cartBump ? 'cart-bump' : ''" aria-label="Cart">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2m0 0L7 13h10l2-8H5.4M7 13l-1.2 4.2A1 1 0 0 0 6.8 19H19M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
                     <span x-show="cartCount > 0" x-text="cartCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white" :class="badgeGlow ? 'cart-badge-glow' : ''"></span>
                 </a>
-                <a href="{{ route('account') }}" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="User account">
+                <a href="{{ route('account') }}" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="User account">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 6.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/></svg>
                 </a>
                 @auth
                     <form action="{{ route('logout') }}" method="POST" class="group relative">
                         @csrf
-                        <button type="submit" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
+                        <button type="submit" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.25v8.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7.45 5.95a6.75 6.75 0 1 0 9.1 0"/></svg>
                         </button>
-                        <span class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 rounded-md border border-[#3a2f1c] bg-[#0f0f0f] px-2 py-1 text-[11px] text-[#D8C79C] opacity-0 transition group-hover:opacity-100">Logout</span>
+                        <span class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 rounded-md border border-[#312531] bg-[#0f0f0f] px-2 py-1 text-[11px] text-[#C4B9B0] opacity-0 transition group-hover:opacity-100">Logout</span>
                     </form>
                 @endauth
-                <a href="{{ route('vendor.register') }}" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Vendor dashboard">
+                <a href="{{ route('vendor.register') }}" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Vendor dashboard">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.75 20.25h16.5M6.75 17.25V6.75m5.25 10.5v-7.5m5.25 7.5V3.75"/></svg>
                 </a>
             </div>
@@ -692,44 +695,44 @@
                 <div class="hidden items-center gap-2 lg:flex">
                     @if ($isApprovedVendor)
                         <div class="relative">
-                            <button @click="vendorNotificationOpen = !vendorNotificationOpen" type="button" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
+                            <button @click="vendorNotificationOpen = !vendorNotificationOpen" type="button" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.857 17.082a23.848 23.848 0 0 1 5.454 1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.142 23.826 23.826 0 0 1 5.454-1.31m5.715 0a24.255 24.255 0 0 0-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                                 <span x-show="vendorNotificationUnreadCount > 0" x-text="vendorNotificationUnreadCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                             </button>
 
-                            <div x-show="vendorNotificationOpen" @click.away="vendorNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[22rem] rounded-xl border border-[#3a2f1c] bg-[#0f0f0f] p-3 shadow-xl">
+                            <div x-show="vendorNotificationOpen" @click.away="vendorNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[22rem] rounded-xl border border-[#312531] bg-[#0f0f0f] p-3 shadow-xl">
                                 <div class="mb-2 flex items-center justify-between">
-                                    <p class="text-sm font-semibold text-[#F4E8C0]">Notifications</p>
-                                    <button x-show="vendorNotificationUnreadCount > 0" @click.prevent="markAllNotificationsRead()" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark all read</button>
+                                    <p class="text-sm font-semibold text-[#E2D9D2]">Notifications</p>
+                                    <button x-show="vendorNotificationUnreadCount > 0" @click.prevent="markAllNotificationsRead()" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark all read</button>
                                 </div>
 
                                 <div class="max-h-80 space-y-2 overflow-y-auto pr-1">
                                     <template x-for="item in vendorNotificationItems" :key="item.id">
-                                        <div class="rounded-lg border border-[#2f2618] bg-[#111111] p-3 transition" :class="isFreshNotification(item.id) ? 'ring-1 ring-[#D4AF37]/50 bg-[#17130d] animate-pulse' : ''">
-                                            <p class="text-xs font-semibold text-[#F3E8C2]" x-text="item.title"></p>
-                                            <p class="mt-1 text-xs text-[#B8A679]" x-text="item.message"></p>
+                                        <div class="rounded-lg border border-[#281F28] bg-[#111111] p-3 transition" :class="isFreshNotification(item.id) ? 'ring-1 ring-[#E74F98]/50 bg-[#141014] animate-pulse' : ''">
+                                            <p class="text-xs font-semibold text-[#E3DAD2]" x-text="item.title"></p>
+                                            <p class="mt-1 text-xs text-[#A19690]" x-text="item.message"></p>
                                             <div class="mt-2 flex items-center justify-between gap-2">
-                                                <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]" x-text="item.action_label || 'Open'"></a>
+                                                <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]" x-text="item.action_label || 'Open'"></a>
                                                 <template x-if="!item.action_url">
                                                     <span></span>
                                                 </template>
-                                                <button x-show="!item.read_at" @click.prevent="markNotificationRead(item.id)" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark read</button>
+                                                <button x-show="!item.read_at" @click.prevent="markNotificationRead(item.id)" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark read</button>
                                                 <template x-if="item.read_at">
-                                                    <span class="text-[11px] text-[#7f7254]">Read</span>
+                                                    <span class="text-[11px] text-[#706763]">Read</span>
                                                 </template>
                                             </div>
                                         </div>
                                     </template>
 
                                     <template x-if="vendorNotificationItems.length === 0">
-                                        <p class="rounded-lg border border-[#2f2618] bg-[#111111] px-3 py-4 text-center text-xs text-[#BCA97D]">No notifications yet.</p>
+                                        <p class="rounded-lg border border-[#281F28] bg-[#111111] px-3 py-4 text-center text-xs text-[#A89C91]">No notifications yet.</p>
                                     </template>
                                 </div>
                             </div>
                         </div>
                     @endif
 
-                    <a href="{{ route('vendors.show', ['slug' => auth()->user()->vendorProfileSlug()]) }}" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Public preview">
+                    <a href="{{ route('vendors.show', ['slug' => auth()->user()->vendorProfileSlug()]) }}" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Public preview">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.25 12S5.25 5.25 12 5.25 21.75 12 21.75 12 18.75 18.75 12 18.75 2.25 12 2.25 12Z"/><circle cx="12" cy="12" r="3" stroke-width="1.8"/></svg>
                     </a>
 
@@ -737,10 +740,10 @@
 
                     <form action="{{ route('logout') }}" method="POST" class="group relative">
                         @csrf
-                        <button type="submit" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
+                        <button type="submit" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.25v8.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7.45 5.95a6.75 6.75 0 1 0 9.1 0"/></svg>
                         </button>
-                        <span class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 rounded-md border border-[#3a2f1c] bg-[#0f0f0f] px-2 py-1 text-[11px] text-[#D8C79C] opacity-0 transition group-hover:opacity-100">Logout</span>
+                        <span class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 rounded-md border border-[#312531] bg-[#0f0f0f] px-2 py-1 text-[11px] text-[#C4B9B0] opacity-0 transition group-hover:opacity-100">Logout</span>
                     </form>
                 </div>
             @endif
@@ -763,68 +766,74 @@
                         </form>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="lux-btn-secondary px-5 py-2 text-sm">Login</a>
-                    <a href="{{ route('vendor.register') }}" class="{{ request()->routeIs('vendor.register') ? 'lux-btn-primary' : 'lux-btn-secondary' }} px-5 py-2 text-sm">Become a Vendor</a>
+                    <a href="{{ route('login') }}" class="lux-btn-secondary whitespace-nowrap px-5 py-2 text-sm">Login</a>
+                    <a href="{{ route('vendor.register') }}" class="{{ request()->routeIs('vendor.register') ? 'lux-btn-primary' : 'lux-btn-secondary' }} whitespace-nowrap px-5 py-2 text-sm">Sell with us</a>
                 @endauth
             </div>
 
             <div class="flex items-center gap-2 lg:hidden" @if($isVendorArea || $isAdminArea || $isSuperAdminArea) style="display: none;" @endif>
                 @if ($isCustomer)
                     <div class="relative">
-                        <button @click="customerNotificationOpen = !customerNotificationOpen" type="button" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
+                        <button @click="customerNotificationOpen = !customerNotificationOpen" type="button" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.857 17.082a23.848 23.848 0 0 1 5.454 1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.142 23.826 23.826 0 0 1 5.454-1.31m5.715 0a24.255 24.255 0 0 0-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span x-show="customerNotificationUnreadCount > 0" x-text="customerNotificationUnreadCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                         </button>
 
-                        <div x-show="customerNotificationOpen" @click.away="customerNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[20rem] rounded-xl border border-[#3a2f1c] bg-[#0f0f0f] p-3 shadow-xl">
+                        <div x-show="customerNotificationOpen" @click.away="customerNotificationOpen = false" x-transition class="absolute right-0 z-50 mt-2 w-[20rem] rounded-xl border border-[#312531] bg-[#0f0f0f] p-3 shadow-xl">
                             <div class="mb-2 flex items-center justify-between">
-                                <p class="text-sm font-semibold text-[#F4E8C0]">Notifications</p>
-                                <button x-show="customerNotificationUnreadCount > 0" @click.prevent="markAllCustomerNotificationsRead()" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark all read</button>
+                                <p class="text-sm font-semibold text-[#E2D9D2]">Notifications</p>
+                                <button x-show="customerNotificationUnreadCount > 0" @click.prevent="markAllCustomerNotificationsRead()" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark all read</button>
                             </div>
 
                             <div class="max-h-72 space-y-2 overflow-y-auto pr-1">
                                 <template x-for="item in customerNotificationItems" :key="item.id">
-                                    <div class="rounded-lg border border-[#2f2618] bg-[#111111] p-3 transition" :class="isFreshCustomerNotification(item.id) ? 'ring-1 ring-[#D4AF37]/50 bg-[#17130d] animate-pulse' : ''">
-                                        <p class="text-xs font-semibold text-[#F3E8C2]" x-text="item.title"></p>
-                                        <p class="mt-1 text-xs text-[#B8A679]" x-text="item.message"></p>
+                                    <div class="rounded-lg border border-[#281F28] bg-[#111111] p-3 transition" :class="isFreshCustomerNotification(item.id) ? 'ring-1 ring-[#E74F98]/50 bg-[#141014] animate-pulse' : ''">
+                                        <p class="text-xs font-semibold text-[#E3DAD2]" x-text="item.title"></p>
+                                        <p class="mt-1 text-xs text-[#A19690]" x-text="item.message"></p>
                                         <div class="mt-2 flex items-center justify-between gap-2">
-                                            <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]" x-text="item.action_label || 'Open'"></a>
+                                            <a x-show="item.action_url" :href="item.action_url" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]" x-text="item.action_label || 'Open'"></a>
                                             <template x-if="!item.action_url">
                                                 <span></span>
                                             </template>
-                                            <button x-show="!item.read_at" @click.prevent="markCustomerNotificationRead(item.id)" class="text-xs text-[#D4AF37] hover:text-[#F4E8C0]">Mark read</button>
+                                            <button x-show="!item.read_at" @click.prevent="markCustomerNotificationRead(item.id)" class="text-xs text-[#E74F98] hover:text-[#E2D9D2]">Mark read</button>
                                             <template x-if="item.read_at">
-                                                <span class="text-[11px] text-[#7f7254]">Read</span>
+                                                <span class="text-[11px] text-[#706763]">Read</span>
                                             </template>
                                         </div>
                                     </div>
                                 </template>
 
                                 <template x-if="customerNotificationItems.length === 0">
-                                    <p class="rounded-lg border border-[#2f2618] bg-[#111111] px-3 py-4 text-center text-xs text-[#BCA97D]">No notifications yet.</p>
+                                    <p class="rounded-lg border border-[#281F28] bg-[#111111] px-3 py-4 text-center text-xs text-[#A89C91]">No notifications yet.</p>
                                 </template>
                             </div>
                         </div>
                     </div>
                 @endif
 
-                <a href="{{ route('wishlist.index') }}" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Wishlist">
+                @if ($isCustomer)
+                <a href="{{ route('wishlist.index') }}" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Wishlist">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z"/></svg>
                     <span x-show="wishlistCount > 0" x-text="wishlistCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                 </a>
-                <a href="{{ route('cart.index') }}" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" :class="cartBump ? 'cart-bump' : ''" aria-label="Cart">
+                <a href="{{ route('cart.index') }}" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" :class="cartBump ? 'cart-bump' : ''" aria-label="Cart">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2m0 0L7 13h10l2-8H5.4M7 13l-1.2 4.2A1 1 0 0 0 6.8 19H19M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>
                     <span x-show="cartCount > 0" x-text="cartCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white" :class="badgeGlow ? 'cart-badge-glow' : ''"></span>
                 </a>
+                @else
+                <button type="button" @click="mobileOpen = true; $nextTick(() => $refs.mobileSearch && $refs.mobileSearch.focus())" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:text-white" aria-label="Search">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+                </button>
+                @endif
                 @auth
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
+                        <button type="submit" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.25v8.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7.45 5.95a6.75 6.75 0 1 0 9.1 0"/></svg>
                         </button>
                     </form>
                 @endauth
-                <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#D4AF37]/30 p-2 text-[#F6D277]" aria-label="Open menu">
+                <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#E74F98]/30 p-2 text-[#F5B3D3]" aria-label="Open menu">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
@@ -832,12 +841,12 @@
             @if ($isVendorArea)
                 <div class="flex items-center gap-2 lg:hidden">
                     @if ($isApprovedVendor)
-                        <a href="{{ route('vendor.dashboard') }}" class="relative rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
+                        <a href="{{ route('vendor.dashboard') }}" class="relative rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Notifications">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.857 17.082a23.848 23.848 0 0 1 5.454 1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 1 0-12 0v.75a8.967 8.967 0 0 1-2.312 6.142 23.826 23.826 0 0 1 5.454-1.31m5.715 0a24.255 24.255 0 0 0-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                             <span x-show="vendorNotificationUnreadCount > 0" x-text="vendorNotificationUnreadCount" class="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#B22222] px-1 text-[10px] font-bold text-white"></span>
                         </a>
                     @endif
-                    <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#D4AF37]/30 p-2 text-[#F6D277]" aria-label="Open vendor menu">
+                    <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#E74F98]/30 p-2 text-[#F5B3D3]" aria-label="Open vendor menu">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                 </div>
@@ -846,52 +855,52 @@
                     @auth
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="rounded-full border border-[#D4AF37]/30 p-2 text-[#E6D39F] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
+                            <button type="submit" class="rounded-full border border-[#E74F98]/30 p-2 text-[#CFC2B6] transition hover:border-[#B22222] hover:text-white" aria-label="Logout" title="Logout">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.25v8.5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7.45 5.95a6.75 6.75 0 1 0 9.1 0"/></svg>
                             </button>
                         </form>
                     @endauth
-                    <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#D4AF37]/30 p-2 text-[#F6D277]" aria-label="Open admin menu">
+                    <button @click="mobileOpen = !mobileOpen" class="rounded-lg border border-[#E74F98]/30 p-2 text-[#F5B3D3]" aria-label="Open admin menu">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                 </div>
             @endif
         </div>
 
-        <div x-show="mobileOpen" x-transition class="mt-4 space-y-4 rounded-2xl border border-[#D4AF37]/20 bg-[#0f0f0f]/95 p-4 lg:hidden">
+        <div x-show="mobileOpen" x-transition class="mt-4 space-y-4 rounded-2xl border border-[#E74F98]/20 bg-[#0f0f0f]/95 p-4 lg:hidden">
             <form action="{{ route('shop') }}" method="GET" @if($isVendorArea || $isAdminArea || $isSuperAdminArea) style="display: none;" @endif>
-                <input type="text" name="q" placeholder="Search products..." class="h-10 w-full rounded-full border border-[#3a2f1c] bg-[#101010]/90 px-4 text-sm text-[#F4E7BE] placeholder:text-[#9e8f69] focus:border-[#D4AF37]/55 focus:outline-none">
+                <input x-ref="mobileSearch" type="text" name="q" placeholder="Search merch, drops, events..." class="h-11 w-full rounded-full border border-[#312531] bg-[#101010]/90 px-4 text-sm text-[#E1D8D1] placeholder:text-[#8B817C] focus:border-[#E74F98]/55 focus:outline-none">
             </form>
 
             @if ($isVendorArea)
                 @foreach ($vendorMobileGroups as $group)
-                    <details class="rounded-xl border border-[#3a2f1c] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
-                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#D8C79C]">{{ $group['label'] }}</summary>
+                    <details class="rounded-xl border border-[#312531] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
+                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C4B9B0]">{{ $group['label'] }}</summary>
                         <div class="space-y-2 px-3 pb-3 pt-1">
                             @foreach ($group['links'] as $link)
-                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#D9CFB1] hover:bg-[#17140e] hover:text-[#F7DA87]' }}">{{ $link['label'] }}</a>
+                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#231A23] text-[#CFC1B4]' : 'text-[#CCC5BE] hover:bg-[#151015] hover:text-[#CDBEB1]' }}">{{ $link['label'] }}</a>
                             @endforeach
                         </div>
                     </details>
                 @endforeach
             @elseif ($isSuperAdminArea)
                 @foreach ($superAdminMobileGroups as $group)
-                    <details class="rounded-xl border border-[#3a2f1c] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
-                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#D8C79C]">{{ $group['label'] }}</summary>
+                    <details class="rounded-xl border border-[#312531] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
+                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C4B9B0]">{{ $group['label'] }}</summary>
                         <div class="space-y-2 px-3 pb-3 pt-1">
                             @foreach ($group['links'] as $link)
-                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#D9CFB1] hover:bg-[#17140e] hover:text-[#F7DA87]' }}">{{ $link['label'] }}</a>
+                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#231A23] text-[#CFC1B4]' : 'text-[#CCC5BE] hover:bg-[#151015] hover:text-[#CDBEB1]' }}">{{ $link['label'] }}</a>
                             @endforeach
                         </div>
                     </details>
                 @endforeach
             @elseif ($isAdminArea)
                 @foreach ($adminMobileGroups as $group)
-                    <details class="rounded-xl border border-[#3a2f1c] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
-                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#D8C79C]">{{ $group['label'] }}</summary>
+                    <details class="rounded-xl border border-[#312531] bg-[#111111]/70" @if (collect($group['links'])->contains(fn ($link) => $link['active'])) open @endif>
+                        <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C4B9B0]">{{ $group['label'] }}</summary>
                         <div class="space-y-2 px-3 pb-3 pt-1">
                             @foreach ($group['links'] as $link)
-                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#2a2113] text-[#F3D990]' : 'text-[#D9CFB1] hover:bg-[#17140e] hover:text-[#F7DA87]' }}">{{ $link['label'] }}</a>
+                                <a href="{{ $link['url'] }}" class="block rounded-lg px-2 py-1.5 text-sm transition {{ $link['active'] ? 'bg-[#231A23] text-[#CFC1B4]' : 'text-[#CCC5BE] hover:bg-[#151015] hover:text-[#CDBEB1]' }}">{{ $link['label'] }}</a>
                             @endforeach
                         </div>
                     </details>
@@ -901,15 +910,15 @@
                     @if ($isCustomer && in_array($link['label'], ['Shop', 'Events', 'Orders'], true))
                         @continue
                     @endif
-                    <a href="{{ $link['url'] }}" class="block text-sm font-medium transition {{ $link['active'] ? 'text-[#F6D277]' : 'text-[#D9CFB1] hover:text-[#F7DA87]' }}">{{ $link['label'] }}</a>
+                    <a href="{{ $link['url'] }}" class="block text-sm font-medium transition {{ $link['active'] ? 'text-[#F5B3D3]' : 'text-[#CCC5BE] hover:text-[#CDBEB1]' }}">{{ $link['label'] }}</a>
                 @endforeach
             @endif
 
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" @if($isVendorArea || $isAdminArea || $isSuperAdminArea) style="display: none;" @endif>
-                <a href="{{ route('wishlist.index') }}" class="rounded-lg border border-[#D4AF37]/30 p-2 text-center text-[#E6D39F]">Wishlist (<span x-text="wishlistCount"></span>)</a>
-                <a href="{{ route('cart.index') }}" class="rounded-lg border border-[#D4AF37]/30 p-2 text-center text-[#E6D39F]">Cart (<span x-text="cartCount"></span>)</a>
+                <a href="{{ route('wishlist.index') }}" class="rounded-lg border border-[#E74F98]/30 p-2 text-center text-[#CFC2B6]">Wishlist (<span x-text="wishlistCount"></span>)</a>
+                <a href="{{ route('cart.index') }}" class="rounded-lg border border-[#E74F98]/30 p-2 text-center text-[#CFC2B6]">Cart (<span x-text="cartCount"></span>)</a>
                 @if (! $isCustomer)
-                    <a href="{{ route('account') }}" class="rounded-lg border border-[#D4AF37]/30 p-2 text-[#E6D39F] text-center">Account</a>
+                    <a href="{{ route('account') }}" class="rounded-lg border border-[#E74F98]/30 p-2 text-[#CFC2B6] text-center">Account</a>
                 @endif
             </div>
 
@@ -944,34 +953,63 @@
 
     </nav>
 
+    @if (! $isCustomer && ! $isVendorArea && ! $isAdminArea && ! $isSuperAdminArea && ! request()->routeIs('vendor.*', 'admin.*', 'superadmin.*'))
+        @php
+            $tabs = [
+                ['label' => 'Home', 'url' => route('home'), 'active' => request()->routeIs('home'), 'icon' => 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.25v-6h-5.5v6H4a1 1 0 0 1-1-1v-9.5Z'],
+                ['label' => 'Shop', 'url' => route('shop'), 'active' => request()->routeIs('shop', 'product.show'), 'icon' => 'M4.5 7.5h15l-1.4 9.25a1.5 1.5 0 0 1-1.48 1.25H7.38a1.5 1.5 0 0 1-1.48-1.25L4.5 7.5Zm3-2.25a1.5 1.5 0 0 1 3 0m3 0a1.5 1.5 0 1 1 3 0'],
+                ['label' => 'Events', 'url' => route('events.index'), 'active' => request()->routeIs('events.*'), 'icon' => 'M4 8.25A2.25 2.25 0 0 1 6.25 6h11.5A2.25 2.25 0 0 1 20 8.25v2.5a2.5 2.5 0 0 0 0 5v2a2.25 2.25 0 0 1-2.25 2.25H6.25A2.25 2.25 0 0 1 4 17.75v-2a2.5 2.5 0 0 0 0-5v-2.5Z'],
+                ['label' => 'Saved', 'url' => route('wishlist.index'), 'active' => request()->routeIs('wishlist.*'), 'icon' => 'm12 20.25-1.45-1.32C5.4 14.26 2.25 11.39 2.25 7.88 2.25 5 4.5 2.75 7.38 2.75c1.63 0 3.2.76 4.22 1.95a5.57 5.57 0 0 1 4.22-1.95c2.88 0 5.13 2.25 5.13 5.13 0 3.51-3.15 6.38-8.3 11.05L12 20.25Z', 'count' => 'wishlistCount'],
+                ['label' => 'Bag', 'url' => route('cart.index'), 'active' => request()->routeIs('cart.*', 'checkout*'), 'icon' => 'M6 7h12l-1 13H7L6 7Zm3 0V5.5a3 3 0 0 1 6 0V7', 'count' => 'cartCount'],
+            ];
+        @endphp
+        <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-[#0B0A0C]/90 px-2 pb-[max(env(safe-area-inset-bottom),0.4rem)] pt-1.5 backdrop-blur-xl lg:hidden" aria-label="Shop navigation">
+            <div class="mx-auto grid max-w-md grid-cols-5">
+                @foreach ($tabs as $tab)
+                    <a href="{{ $tab['url'] }}" class="relative flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] transition {{ $tab['active'] ? 'text-[#F5F1EA]' : 'text-[#8B807B] active:text-[#F5F1EA]' }}" @if (($tab['count'] ?? null) === 'cartCount') :class="cartBump ? 'cart-bump' : ''" @endif>
+                        @if ($tab['active'])
+                            <span class="absolute -top-1.5 h-[3px] w-8 rounded-full bg-[#EA61A3] shadow-[0_0_14px_rgba(234,97,163,0.9)]"></span>
+                        @endif
+                        <span class="relative">
+                            <svg class="h-[22px] w-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $tab['icon'] }}"/></svg>
+                            @isset($tab['count'])
+                                <span x-show="{{ $tab['count'] }} > 0" x-text="{{ $tab['count'] }}" class="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EA61A3] px-1 text-[9px] font-extrabold text-[#0B0A0C]" @if ($tab['count'] === 'cartCount') :class="badgeGlow ? 'cart-badge-glow' : ''" @endif></span>
+                            @endisset
+                        </span>
+                        {{ $tab['label'] }}
+                    </a>
+                @endforeach
+            </div>
+        </nav>
+    @endif
     @if ($isCustomer)
-        <div class="fixed bottom-[max(env(safe-area-inset-bottom),0px)] left-1/2 z-50 w-[94%] max-w-sm -translate-x-1/2 rounded-2xl border border-[#D4AF37]/35 bg-[#0b0b0b]/95 px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.62)] backdrop-blur lg:hidden" x-data="{ ordersOpen: false }">
-            <div x-show="ordersOpen" x-transition class="absolute bottom-16 left-0 right-0 rounded-2xl border border-[#D4AF37]/35 bg-[#0b0b0b]/95 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.55)]">
-                <p class="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#BCA97D]">Orders</p>
+        <div class="fixed bottom-[max(env(safe-area-inset-bottom),0px)] left-1/2 z-50 w-[94%] max-w-sm -translate-x-1/2 rounded-2xl border border-[#E74F98]/35 bg-[#0b0b0b]/95 px-3 py-2 shadow-[0_18px_60px_rgba(0,0,0,0.62)] backdrop-blur lg:hidden" x-data="{ ordersOpen: false }">
+            <div x-show="ordersOpen" x-transition class="absolute bottom-16 left-0 right-0 rounded-2xl border border-[#E74F98]/35 bg-[#0b0b0b]/95 p-3 shadow-[0_12px_40px_rgba(0,0,0,0.55)]">
+                <p class="mb-2 text-[10px] uppercase tracking-[0.2em] text-[#A89C91]">Orders</p>
                 <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('customer.orders.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C] hover:border-[#D4AF37]/50 hover:text-[#F3D990]">Orders</a>
-                    <a href="{{ route('customer.downloads.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C] hover:border-[#D4AF37]/50 hover:text-[#F3D990]">Downloads</a>
-                    <a href="{{ route('customer.tickets.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#3a2f1c] px-3 py-1 text-xs text-[#D8C79C] hover:border-[#D4AF37]/50 hover:text-[#F3D990]">Tickets</a>
+                    <a href="{{ route('customer.orders.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0] hover:border-[#E74F98]/50 hover:text-[#CFC1B4]">Orders</a>
+                    <a href="{{ route('customer.downloads.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0] hover:border-[#E74F98]/50 hover:text-[#CFC1B4]">Downloads</a>
+                    <a href="{{ route('customer.tickets.index') }}" @click="ordersOpen = false" class="rounded-full border border-[#312531] px-3 py-1 text-xs text-[#C4B9B0] hover:border-[#E74F98]/50 hover:text-[#CFC1B4]">Tickets</a>
                 </div>
             </div>
 
             <div class="grid grid-cols-4 gap-1">
-                <a href="{{ route('events.index') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('events.*') ? 'bg-[#2a2113] text-[#F3D990] ring-1 ring-[#D4AF37]/50 shadow-[0_0_18px_rgba(212,175,55,0.35)]' : 'text-[#BCA97D] hover:bg-[#17140e]' }}">
+                <a href="{{ route('events.index') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('events.*') ? 'bg-[#231A23] text-[#CFC1B4] ring-1 ring-[#E74F98]/50 shadow-[0_0_18px_rgba(231,79,152,0.35)]' : 'text-[#A89C91] hover:bg-[#151015]' }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 8.25A2.25 2.25 0 0 1 6.25 6h11.5A2.25 2.25 0 0 1 20 8.25v2.5a2.5 2.5 0 0 0 0 5v2a2.25 2.25 0 0 1-2.25 2.25H6.25A2.25 2.25 0 0 1 4 17.75v-2a2.5 2.5 0 0 0 0-5v-2.5Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 9.5v5m6-5v5"/></svg>
                     Events
                 </a>
 
-                <a href="{{ route('shop') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('shop') ? 'bg-[#2a2113] text-[#F3D990] ring-1 ring-[#D4AF37]/50 shadow-[0_0_18px_rgba(212,175,55,0.35)]' : 'text-[#BCA97D] hover:bg-[#17140e]' }}">
+                <a href="{{ route('shop') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('shop') ? 'bg-[#231A23] text-[#CFC1B4] ring-1 ring-[#E74F98]/50 shadow-[0_0_18px_rgba(231,79,152,0.35)]' : 'text-[#A89C91] hover:bg-[#151015]' }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.5 7.5h15l-1.4 9.25a1.5 1.5 0 0 1-1.48 1.25H7.38a1.5 1.5 0 0 1-1.48-1.25L4.5 7.5Zm3-2.25a1.5 1.5 0 0 1 3 0m3 0a1.5 1.5 0 1 1 3 0"/></svg>
                     Shop
                 </a>
 
-                <button type="button" @click="ordersOpen = !ordersOpen" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="ordersOpen || {{ request()->routeIs('customer.orders*') || request()->routeIs('customer.downloads*') || request()->routeIs('customer.tickets*') ? 'true' : 'false' }} ? 'bg-[#2a2113] text-[#F3D990] ring-1 ring-[#D4AF37]/50 shadow-[0_0_18px_rgba(212,175,55,0.35)]' : 'text-[#BCA97D] hover:bg-[#17140e]'">
+                <button type="button" @click="ordersOpen = !ordersOpen" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition" :class="ordersOpen || {{ request()->routeIs('customer.orders*') || request()->routeIs('customer.downloads*') || request()->routeIs('customer.tickets*') ? 'true' : 'false' }} ? 'bg-[#231A23] text-[#CFC1B4] ring-1 ring-[#E74F98]/50 shadow-[0_0_18px_rgba(231,79,152,0.35)]' : 'text-[#A89C91] hover:bg-[#151015]'">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7.5h18M4.5 6h15A1.5 1.5 0 0 1 21 7.5v9A1.5 1.5 0 0 1 19.5 18h-15A1.5 1.5 0 0 1 3 16.5v-9A1.5 1.5 0 0 1 4.5 6Zm10.75 8.5h2.25"/></svg>
                     Orders
                 </button>
 
-                <a href="{{ route('account') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('account') || request()->routeIs('customer.account*') ? 'bg-[#2a2113] text-[#F3D990] ring-1 ring-[#D4AF37]/50 shadow-[0_0_18px_rgba(212,175,55,0.35)]' : 'text-[#BCA97D] hover:bg-[#17140e]' }}">
+                <a href="{{ route('account') }}" class="flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-[10px] uppercase tracking-[0.12em] transition {{ request()->routeIs('account') || request()->routeIs('customer.account*') ? 'bg-[#231A23] text-[#CFC1B4] ring-1 ring-[#E74F98]/50 shadow-[0_0_18px_rgba(231,79,152,0.35)]' : 'text-[#A89C91] hover:bg-[#151015]' }}">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.75 6.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/></svg>
                     Profile
                 </a>

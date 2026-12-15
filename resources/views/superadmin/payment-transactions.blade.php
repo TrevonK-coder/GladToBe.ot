@@ -10,13 +10,13 @@
         'active' => 'payment-transactions',
     ])
 
-    <form method="GET" class="grid gap-2 rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-3 md:grid-cols-12">
-        <select name="status" onchange="this.form.submit()" class="h-9 rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 text-xs text-[#F7EFD8] md:col-span-4">
+    <form method="GET" class="grid gap-2 rounded-xl border border-[#281F28] bg-[#0f0f0f] p-3 md:grid-cols-12">
+        <select name="status" onchange="this.form.submit()" class="h-9 rounded-lg border border-[#312531] bg-[#111111] px-3 text-xs text-[#EDE7E2] md:col-span-4">
             @foreach (['all' => 'All statuses', 'initiating' => 'Initiating', 'initiated' => 'Initiated', 'pending_confirmation' => 'Pending Confirmation', 'paid' => 'Paid', 'failed' => 'Failed'] as $value => $label)
                 <option value="{{ $value }}" @selected(($filters['status'] ?? 'all') === $value)>{{ $label }}</option>
             @endforeach
         </select>
-        <input name="reference" list="superadmin-payment-search-suggestions" oninput="clearTimeout(this._ds); this._ds=setTimeout(() => this.form.submit(), 500)" value="{{ $filters['reference'] ?? '' }}" placeholder="Order number or M-Pesa reference" class="h-9 rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 text-xs text-[#F7EFD8] md:col-span-8">
+        <input name="reference" list="superadmin-payment-search-suggestions" oninput="clearTimeout(this._ds); this._ds=setTimeout(() => this.form.submit(), 500)" value="{{ $filters['reference'] ?? '' }}" placeholder="Order number or M-Pesa reference" class="h-9 rounded-lg border border-[#312531] bg-[#111111] px-3 text-xs text-[#EDE7E2] md:col-span-8">
         <datalist id="superadmin-payment-search-suggestions">
             @foreach($transactions as $suggestionTx)
                 <option value="{{ $suggestionTx->order_number }}"></option>
@@ -30,10 +30,10 @@
         </datalist>
     </form>
 
-    <div class="overflow-x-auto rounded-xl border border-[#2f2618] bg-[#0f0f0f]">
-        <table class="min-w-full text-sm text-[#E7D8B0]">
+    <div class="overflow-x-auto rounded-xl border border-[#281F28] bg-[#0f0f0f]">
+        <table class="min-w-full text-sm text-[#D5CBC2]">
             <thead>
-                <tr class="text-left text-xs uppercase tracking-[0.14em] text-[#9f8f67]">
+                <tr class="text-left text-xs uppercase tracking-[0.14em] text-[#8B807B]">
                     <th class="px-3 py-3">Order</th>
                     <th class="px-3 py-3">Customer</th>
                     <th class="px-3 py-3">Vendor</th>
@@ -46,19 +46,19 @@
             </thead>
             <tbody>
                 @forelse($transactions as $transaction)
-                    <tr class="border-t border-[#2f2618]">
-                        <td class="px-3 py-3 text-[#F4E8C0]">{{ $transaction->order_number }}</td>
+                    <tr class="border-t border-[#281F28]">
+                        <td class="px-3 py-3 text-[#E2D9D2]">{{ $transaction->order_number }}</td>
                         <td class="px-3 py-3">{{ optional($transaction->customer)->name ?: $transaction->customer_name }}</td>
                         <td class="px-3 py-3">{{ optional($transaction->user)->vendor_store_name ?: optional($transaction->user)->name ?: 'N/A' }}</td>
                         <td class="px-3 py-3">Ksh {{ number_format((int) $transaction->total_amount) }}</td>
                         <td class="px-3 py-3 uppercase">{{ $transaction->payment_status }}</td>
-                        <td class="px-3 py-3 text-xs text-[#B8A679]">{{ $transaction->payment_reference ?: '—' }}</td>
-                        <td class="px-3 py-3 text-xs text-[#B8A679]">{{ data_get($transaction->payment_meta, 'mpesa_receipt_number') ?: data_get($transaction->payment_meta, 'receipt_number') ?: '—' }}</td>
-                        <td class="px-3 py-3 text-xs text-[#B8A679]">{{ optional($transaction->placed_at)->format('d M Y H:i') }}</td>
+                        <td class="px-3 py-3 text-xs text-[#A19690]">{{ $transaction->payment_reference ?: '—' }}</td>
+                        <td class="px-3 py-3 text-xs text-[#A19690]">{{ data_get($transaction->payment_meta, 'mpesa_receipt_number') ?: data_get($transaction->payment_meta, 'receipt_number') ?: '—' }}</td>
+                        <td class="px-3 py-3 text-xs text-[#A19690]">{{ optional($transaction->placed_at)->format('d M Y H:i') }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="px-3 py-8 text-center text-[#BCA97D]">No M-Pesa transactions found.</td>
+                        <td colspan="8" class="px-3 py-8 text-center text-[#A89C91]">No M-Pesa transactions found.</td>
                     </tr>
                 @endforelse
             </tbody>

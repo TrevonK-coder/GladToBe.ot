@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'GTB (Glad To Be) | Underground Music Marketplace, Artist Merch & Event Tickets')
-@section('meta_description', 'GTB (Glad To Be) is a multi-vendor marketplace for underground music culture: artist merchandise, streetwear, collectibles, music products, and independent event tickets.')
+@section('title', 'Glad To Be | Wear Your Rebellion. Merch, Drops & Events')
+@section('meta_description', 'Glad To Be (GTB) is the home of Glad To Be Free tees, hoodies and drops from Nairobi, plus merch and event tickets from the independent creators around us.')
 @section('meta_keywords', 'underground music marketplace, artist merchandise marketplace, streetwear marketplace, independent music events, creator ecommerce platform, GTB Glad To Be')
 @section('meta_image', asset('img/header1.png'))
 @section('structured_data')
@@ -23,289 +23,259 @@
 
 @section('content')
 @php
-    $featuredProducts = [
-        ['name' => 'Aurora Smart Chrono', 'price' => 'Ksh 39,999', 'image' => asset('img/gtb3.webp'), 'rating' => 4.9, 'vendor' => 'Nova Time'],
-        ['name' => 'Velvet Luxe Jacket', 'price' => 'Ksh 24,500', 'image' => asset('img/gtb4.webp'), 'rating' => 4.8, 'vendor' => 'Maison Noir'],
-        ['name' => 'Obsidian Wireless Pods', 'price' => 'Ksh 18,900', 'image' => asset('img/gtb5.webp'), 'rating' => 4.7, 'vendor' => 'Echo Prime'],
-        ['name' => 'Titanium Sneaker X', 'price' => 'Ksh 31,250', 'image' => asset('img/gtb6.webp'), 'rating' => 4.9, 'vendor' => 'Urban Circuit'],
-        ['name' => 'Glacier Minimal Lamp', 'price' => 'Ksh 15,400', 'image' => asset('img/gtbimg3.webp'), 'rating' => 4.7, 'vendor' => 'Lume Atelier'],
-        ['name' => 'Carbon Carry Pack', 'price' => 'Ksh 16,750', 'image' => asset('img/banner1.png'), 'rating' => 4.6, 'vendor' => 'Aero Utility'],
-        ['name' => 'Premium Gold Frame', 'price' => 'Ksh 11,800', 'image' => asset('img/banner2.png'), 'rating' => 4.8, 'vendor' => 'Frame House'],
-        ['name' => 'Quantum VR Glasses', 'price' => 'Ksh 52,000', 'image' => asset('img/banner3.png'), 'rating' => 4.9, 'vendor' => 'Vision Grid'],
-    ];
+    $allProducts = \App\Support\MarketplaceCatalog::allProducts();
+    $featuredProducts = collect($allProducts)
+        ->filter(fn ($product) => ($product['product_type'] ?? 'physical') !== 'event_ticket')
+        ->sortByDesc(fn ($product) => [(int) ($product['sold'] ?? 0), (int) ($product['vendor_product_id'] ?? 0)])
+        ->take(10)
+        ->map(fn ($product) => [...$product, 'url' => route('product.show', ['slug' => $product['slug']])])
+        ->values()
+        ->all();
 
-    $categories = [
-        ['name' => 'Artist Merch', 'image' => 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80'],
-        ['name' => 'Streetwear', 'image' => 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=900&q=80'],
-        ['name' => 'Music Gear', 'image' => 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80'],
-        ['name' => 'Event Tickets', 'image' => 'https://images.unsplash.com/photo-1470229538611-16ba8c7ffbd7?auto=format&fit=crop&w=900&q=80'],
-        ['name' => 'Collectibles', 'image' => 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80'],
-    ];
+    $productCategories = collect($allProducts)
+        ->pluck('category')
+        ->map(fn ($name) => trim((string) $name))
+        ->filter()
+        ->unique()
+        ->values()
+        ->all();
 
-    $vendors = $homeVendors ?? [
+    $vendors = collect($homeVendors ?? [])->take(6)->all();
+
+    $heroSlides = [
         [
-            'name' => 'Maison Noir',
-            'logo' => 'https://images.unsplash.com/photo-1612810806695-30f7a8258391?auto=format&fit=crop&w=200&q=80',
-            'image' => asset('img/gtb4.webp'),
-            'rating' => 4.9,
-            'products' => 248,
-            'description' => 'A signature GTB community studio blending timeless style with expressive craft.',
+            'kicker' => 'Glad To Be · Nairobi',
+            'lines' => ['Glad', 'To Be', 'Free.'],
+            'sub' => 'Tees, hoodies and drops made for people who move how they want.',
+            'phone' => asset('img/gtb6.webp'),
+            'desk' => asset('img/header1.png'),
         ],
         [
-            'name' => 'Nova Time',
-            'logo' => 'https://images.unsplash.com/photo-1578674473215-9cd6a2f8f795?auto=format&fit=crop&w=200&q=80',
-            'image' => asset('img/gtb3.webp'),
-            'rating' => 4.8,
-            'products' => 173,
-            'description' => 'Known in the GTB circle for thoughtful form, precision design, and everyday beauty.',
+            'kicker' => 'The crew collection',
+            'lines' => ['Live', 'Inspired.'],
+            'sub' => 'Loud colour, heavy cotton, the GB monogram on the back.',
+            'phone' => asset('img/gtb3.webp'),
+            'desk' => asset('img/header2.png'),
         ],
         [
-            'name' => 'Vision Grid',
-            'logo' => 'https://images.unsplash.com/photo-1600267165660-42f4d8d9f0f6?auto=format&fit=crop&w=200&q=80',
-            'image' => asset('img/gtb5.webp'),
-            'rating' => 4.9,
-            'products' => 132,
-            'description' => 'A forward-looking maker admired by the GTB community for bold, artistic product direction.',
+            'kicker' => 'New season',
+            'lines' => ['Wear Your', 'Rebellion.'],
+            'sub' => 'Pieces from the studio, and from the creators and events around it.',
+            'phone' => asset('img/gtbimg3.webp'),
+            'desk' => asset('img/header3.png'),
         ],
     ];
 
-    $vendorStats = $homeVendorStats ?? [
-        'vendors' => count($vendors),
-        'products' => (int) array_sum(array_map(fn ($vendor) => (int) ($vendor['products'] ?? 0), $vendors)),
-        'units_sold' => 0,
+    $lookbook = [
+        ['image' => asset('img/gtbimg3.webp'), 'title' => 'Free', 'note' => 'Black tee, gold print'],
+        ['image' => asset('img/gtb5.webp'), 'title' => 'Script', 'note' => 'Red crew, blackletter'],
+        ['image' => asset('img/gtb4.webp'), 'title' => 'Monogram', 'note' => 'Royal blue, GB on the back'],
+        ['image' => asset('img/gtb6.webp'), 'title' => 'Rebellion', 'note' => 'White tee, green print'],
     ];
-
-    $headerSlides = [
-        [
-            'kicker' => 'GTB Creative Community',
-            'title' => 'Underground Music Culture, All In One Marketplace',
-            'subtitle' => 'Discover artist merch, streetwear drops, and creator-led products',
-            'description' => 'GTB is where underground scenes meet commerce: independent artists, creators, and culture-first vendors selling to real fans.',
-            'image' => asset('img/header1.png'),
-            'primary' => ['label' => 'Explore Underground Marketplace', 'url' => route('shop')],
-            'secondary' => ['label' => 'Join the Community', 'url' => route('home') . '#newsletter'],
-        ],
-        [
-            'kicker' => 'Artist Marketplace',
-            'title' => 'Artist Merchandise and Streetwear Drops',
-            'subtitle' => 'Premium underground style and creator products',
-            'description' => 'Shop independent artist merchandise, limited streetwear, and music-inspired collections built for culture-driven audiences.',
-            'image' => asset('img/header2.png'),
-            'primary' => ['label' => 'Explore Collections', 'url' => route('shop')],
-            'secondary' => ['label' => 'Top Vendors', 'url' => route('home') . '#vendors'],
-        ],
-        [
-            'kicker' => 'Independent Vendor Growth',
-            'title' => 'Sell Products and Event Access to Real Fans',
-            'subtitle' => 'Launch your vendor shop in a music-driven community',
-            'description' => 'Register as a vendor and sell digital or physical products while GTB handles marketplace discovery and order flow.',
-            'image' => asset('img/header3.png'),
-            'primary' => ['label' => 'Start Selling Online', 'url' => route('vendor.register')],
-            'secondary' => ['label' => 'How GTB Works', 'url' => route('home') . '#about'],
-        ],
-    ];
-
 @endphp
 
-<section id="about" class="relative -mt-24 w-full">
-    <div
-        x-data="{
-            current: 0,
-            slides: @js($headerSlides),
-            timer: null,
-            touchStartX: 0,
-            start() {
-                if (this.timer) {
-                    clearInterval(this.timer);
-                }
-                this.timer = setInterval(() => this.next(), 5500);
-            },
-            next() {
-                this.current = (this.current + 1) % this.slides.length;
-            },
-            prev() {
-                this.current = (this.current - 1 + this.slides.length) % this.slides.length;
-            },
-            goTo(i) {
-                this.current = i;
-            },
-            handleTouchStart(event) {
-                this.touchStartX = event.changedTouches[0].screenX;
-            },
-            handleTouchEnd(event) {
-                const touchEndX = event.changedTouches[0].screenX;
-                const delta = this.touchStartX - touchEndX;
+{{-- HERO: full-bleed, cross-fading stills with a slow push-in --}}
+<section id="about" class="relative -mt-24 h-[100svh] min-h-[600px] w-full overflow-hidden bg-[#0B0A0C]"
+    x-data="{
+        current: 0,
+        total: {{ count($heroSlides) }},
+        timer: null,
+        startX: 0,
+        start() { this.stop(); this.timer = setInterval(() => this.next(), 6500); },
+        stop() { if (this.timer) { clearInterval(this.timer); } },
+        next() { this.current = (this.current + 1) % this.total; },
+        prev() { this.current = (this.current - 1 + this.total) % this.total; },
+        go(i) { this.current = i; this.start(); },
+        touchEnd(e) {
+            const d = this.startX - e.changedTouches[0].screenX;
+            if (Math.abs(d) > 60) { d > 0 ? this.next() : this.prev(); this.start(); }
+        }
+    }"
+    x-init="start()"
+    @touchstart.passive="startX = $event.changedTouches[0].screenX"
+    @touchend.passive="touchEnd($event)"
+>
+    @foreach ($heroSlides as $index => $slide)
+        <div class="grain absolute inset-0 transition-opacity duration-[1200ms] ease-out"
+            :class="current === {{ $index }} ? 'opacity-100' : 'opacity-0'"
+            @if ($index > 0) style="opacity:0" @endif
+            aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
+            <template x-if="current === {{ $index }}">
+                <picture class="absolute inset-0 block">
+                    <source media="(min-width: 768px)" srcset="{{ $slide['desk'] }}">
+                    <img src="{{ $slide['phone'] }}" alt="" class="kenburns h-full w-full object-cover object-[50%_30%] md:object-[70%_center]" @if ($index === 0) fetchpriority="high" @endif>
+                </picture>
+            </template>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B0A0C] via-[#0B0A0C66] to-[#0B0A0C33] md:bg-gradient-to-r md:from-[#0B0A0Cf2] md:via-[#0B0A0C99] md:to-transparent"></div>
 
-                if (Math.abs(delta) < 95) {
-                    return;
-                }
-
-                if (delta > 0) {
-                    this.next();
-                } else {
-                    this.prev();
-                }
-            }
-        }"
-        x-init="start()"
-        @mouseenter="clearInterval(timer)"
-        @mouseleave="start()"
-        @touchstart.passive="handleTouchStart($event)"
-        @touchend.passive="handleTouchEnd($event)"
-        class="relative overflow-hidden border-b border-[#D4AF37]/25"
-    >
-        <template x-for="(slide, index) in slides" :key="index">
-            <div x-show="current === index" x-transition.opacity.duration.700ms class="relative min-h-screen">
-                <img :src="slide.image" :alt="slide.title" class="absolute inset-0 h-full w-full object-cover opacity-30 blur-[1px]" />
-                <img :src="slide.image" :alt="slide.title" class="absolute inset-0 h-full w-full object-contain object-center" />
-                <div class="absolute inset-0 bg-gradient-to-r from-[#070707f0] via-[#090909c5] to-[#1a120880]"></div>
-
-                <div class="relative z-10 flex min-h-screen items-center px-6 pb-10 pt-28 md:px-10 lg:px-14">
-                    <div class="max-w-2xl">
-                        <p class="mb-4 inline-flex items-center rounded-full border border-[#D4AF37]/40 bg-[#120e08]/80 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C66D]" x-text="slide.kicker"></p>
-                        <h1 class="text-4xl font-extrabold leading-tight text-white md:text-6xl" x-text="slide.title"></h1>
-                        <p class="mt-4 text-lg text-[#E2D3AD]" x-text="slide.subtitle"></p>
-                        <p class="mt-4 max-w-2xl text-[#CCBC95]" x-text="slide.description"></p>
-
-                        <div class="mt-8 flex flex-wrap gap-3">
-                            <a :href="slide.primary.url" class="lux-btn-primary" x-text="slide.primary.label"></a>
-                            <a :href="slide.secondary.url" class="lux-btn-secondary" x-text="slide.secondary.label"></a>
-                        </div>
+            <div class="relative z-10 flex h-full items-end px-5 pb-32 md:items-center md:px-14 md:pb-0">
+                <div class="max-w-2xl" x-show="current === {{ $index }}" x-transition:enter="transition duration-700 delay-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                    <p class="kicker">{{ $slide['kicker'] }}</p>
+                    <h1 class="poster mt-3 text-[clamp(4rem,19vw,9.5rem)] text-[#F5F1EA] drop-shadow-[0_6px_30px_rgba(0,0,0,0.55)]">
+                        @foreach ($slide['lines'] as $lineIndex => $line)
+                            <span class="block {{ $lineIndex === count($slide['lines']) - 1 ? 'text-[#EA61A3]' : '' }}">{{ $line }}</span>
+                        @endforeach
+                    </h1>
+                    <p class="mt-4 max-w-md text-[15px] leading-relaxed text-[#E2D9D2] md:text-lg">{{ $slide['sub'] }}</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ route('shop') }}" class="lux-btn-primary h-12 px-7">Shop the drop</a>
+                        <a href="{{ route('events.index') }}" class="lux-btn-secondary h-12 border-white/25 bg-black/30 px-6 backdrop-blur">Events</a>
                     </div>
                 </div>
             </div>
-        </template>
-
-        <button @click="prev()" class="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-[#D4AF37]/35 bg-[#0f0f0f]/75 p-2 text-[#F5DC97] transition hover:border-[#B22222] hover:text-white md:block" aria-label="Previous header slide">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19-7-7 7-7" /></svg>
-        </button>
-        <button @click="next()" class="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-[#D4AF37]/35 bg-[#0f0f0f]/75 p-2 text-[#F5DC97] transition hover:border-[#B22222] hover:text-white md:block" aria-label="Next header slide">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
-        </button>
-
-        <div class="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-            <template x-for="(_, dotIndex) in slides" :key="dotIndex">
-                <button @click="goTo(dotIndex)" class="h-2.5 w-8 rounded-full border border-[#D4AF37]/40 transition" :class="current === dotIndex ? 'bg-[#D4AF37]' : 'bg-[#0f0f0f]/80'"></button>
-            </template>
         </div>
+    @endforeach
+
+    <div class="absolute bottom-[5.5rem] right-5 z-20 flex items-center gap-2 md:bottom-8 md:left-14 md:right-auto">
+        @foreach ($heroSlides as $index => $slide)
+            <button type="button" @click="go({{ $index }})" class="relative h-1 overflow-hidden rounded-full bg-white/25 transition-all duration-500" :class="current === {{ $index }} ? 'w-12' : 'w-5'" aria-label="Show slide {{ $index + 1 }}">
+                <span class="absolute inset-y-0 left-0 bg-[#F5F1EA]" :class="current === {{ $index }} ? 'w-full transition-[width] duration-[6500ms] ease-linear' : 'w-0'"></span>
+            </button>
+        @endforeach
     </div>
+    <p class="absolute bottom-9 right-5 z-20 hidden text-[11px] font-bold uppercase tracking-[0.3em] text-white/60 md:block md:right-14">Scroll ↓</p>
 </section>
 
-<section id="deals" class="mx-auto mt-16 w-[95%] max-w-7xl">
-    <div class="mb-8 flex items-end justify-between gap-4">
-        <h2 class="section-title">Featured Products</h2>
-        <a href="{{ route('shop') }}" class="text-sm font-medium text-[#E1C36B] transition hover:text-[#F2D993]">View all products →</a>
+{{-- Ticker --}}
+<div class="relative z-10 -mt-px overflow-hidden border-y border-white/10 bg-[#EA61A3] py-2.5 text-[#0B0A0C]" aria-hidden="true">
+    <div class="infinite-scroll-track flex w-max gap-8 whitespace-nowrap">
+        @for ($i = 0; $i < 2; $i++)
+            @foreach (['Glad To Be Free', 'Live Inspired', 'Wear Your Rebellion', 'Live Free', 'Made in Nairobi'] as $word)
+                <span class="poster text-xl">{{ $word }}</span>
+                <span class="text-xl">✦</span>
+            @endforeach
+        @endfor
+    </div>
+</div>
+
+{{-- The drop: real products from the catalog --}}
+<section id="deals" class="reveal mx-auto mt-14 w-full max-w-7xl md:w-[95%]">
+    <div class="mb-5 flex items-end justify-between gap-4 px-4 md:px-0">
+        <div>
+            <p class="kicker">In the shop now</p>
+            <h2 class="section-title mt-2">The Drop</h2>
+        </div>
+        <a href="{{ route('shop') }}" class="shrink-0 text-sm font-bold text-[#F191C0]">Shop all →</a>
     </div>
 
-    <div class="relative mt-8 overflow-hidden rounded-xl border border-[#2f2618] bg-[#0d0d0d] py-6">
-        <div class="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#0d0d0d] to-transparent"></div>
-        <div class="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#0d0d0d] to-transparent"></div>
-
-        <div class="infinite-scroll-track flex w-max items-stretch gap-4 px-4 md:gap-6 md:px-6">
+    @if (count($featuredProducts) > 0)
+        <div class="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:gap-5 md:px-0">
             @foreach ($featuredProducts as $product)
-                <div class="w-[260px] shrink-0 md:w-[300px]">
-                    <x-product-card :name="$product['name']" :price="$product['price']" :image="$product['image']" :rating="$product['rating']" :vendor="$product['vendor']" />
-                </div>
-            @endforeach
-            @foreach ($featuredProducts as $product)
-                <div class="w-[260px] shrink-0 md:w-[300px]">
-                    <x-product-card :name="$product['name']" :price="$product['price']" :image="$product['image']" :rating="$product['rating']" :vendor="$product['vendor']" />
-                </div>
+                <a href="{{ $product['url'] }}" class="group w-[68vw] max-w-[300px] shrink-0 snap-start md:w-[280px]">
+                    <div class="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#151216]">
+                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 pt-12">
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">{{ $product['vendor'] }}</p>
+                            <p class="mt-0.5 line-clamp-2 text-base font-bold leading-tight text-white">{{ $product['name'] }}</p>
+                        </div>
+                    </div>
+                    <p class="mt-2 px-0.5 text-[15px] font-extrabold text-[#F191C0]">Ksh {{ number_format($product['price']) }}</p>
+                </a>
             @endforeach
         </div>
-    </div>
+    @else
+        <div class="mx-4 rounded-3xl border border-white/10 bg-[#121014] p-8 text-center md:mx-0">
+            <p class="poster text-3xl text-[#F5F1EA]">The next drop is loading</p>
+            <p class="mt-2 text-sm text-[#A89C91]">Join the list below and you'll hear first.</p>
+        </div>
+    @endif
 </section>
 
-<section id="categories" class="mx-auto mt-20 w-[95%] max-w-7xl">
-    <h2 class="section-title">Shop by Category</h2>
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-        @foreach ($categories as $category)
-            <article class="group relative overflow-hidden rounded-lg border border-[#3a2f1c]">
-                <img src="{{ $category['image'] }}" alt="{{ $category['name'] }}" class="h-52 w-full object-cover transition duration-500 group-hover:scale-110">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#080808] via-[#11111166] to-[#D4AF3726]"></div>
-                <div class="absolute inset-x-0 bottom-0 p-4">
-                    <h3 class="text-lg font-bold text-[#F8EECF]">{{ $category['name'] }}</h3>
+{{-- Categories as chips (no stock photos) --}}
+@if (count($productCategories) > 0)
+    <section id="categories" class="reveal mx-auto mt-10 w-full max-w-7xl md:w-[95%]">
+        <div class="no-scrollbar flex gap-2 overflow-x-auto px-4 md:flex-wrap md:px-0">
+            @foreach ($productCategories as $category)
+                <a href="{{ route('shop') }}?categories={{ urlencode($category) }}" class="shrink-0 rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold text-[#EDE7E2] transition hover:border-[#EA61A3] hover:text-[#F191C0]">{{ $category }}</a>
+            @endforeach
+        </div>
+    </section>
+@endif
+
+{{-- Lookbook --}}
+<section class="reveal mx-auto mt-16 w-[92%] max-w-7xl">
+    <div class="mb-5 flex items-end justify-between gap-4">
+        <div>
+            <p class="kicker">Lookbook</p>
+            <h2 class="section-title mt-2">Shot in Nairobi</h2>
+        </div>
+        <span class="blackletter hidden text-4xl text-[#EA61A3] md:block">Glad To Be</span>
+    </div>
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+        @foreach ($lookbook as $index => $look)
+            <a href="{{ route('shop') }}" class="group relative block overflow-hidden rounded-2xl">
+                <img src="{{ $look['image'] }}" alt="Glad To Be {{ $look['title'] }} look" loading="lazy" class="aspect-[3/4] h-full w-full object-cover transition duration-[1200ms] group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-3 md:p-4">
+                    <p class="poster text-3xl text-white md:text-4xl">{{ $look['title'] }}</p>
+                    <p class="text-xs text-white/75">{{ $look['note'] }}</p>
                 </div>
-            </article>
+            </a>
         @endforeach
     </div>
 </section>
 
-<section id="vendors" class="mx-auto mt-20 w-[95%] max-w-7xl">
-    <h2 class="section-title">Top Vendors</h2>
-    <p class="mt-3 max-w-3xl text-[#BCAA82]">Meet trusted stores helping shape the GTB community experience—with the option to sell online through our premium marketplace tools.</p>
+{{-- Events --}}
+<section class="reveal mx-auto mt-16 w-[92%] max-w-7xl">
+    <a href="{{ route('events.index') }}" class="group relative block overflow-hidden rounded-3xl border border-white/10">
+        <img src="{{ asset('img/gtb3.webp') }}" alt="" loading="lazy" class="h-[22rem] w-full object-cover object-[50%_35%] transition duration-[1500ms] group-hover:scale-105 md:h-[26rem]">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0B0A0C] via-[#0B0A0C99] to-transparent md:bg-gradient-to-r"></div>
+        <div class="absolute inset-x-0 bottom-0 p-5 md:inset-y-0 md:flex md:max-w-lg md:flex-col md:justify-center md:p-10">
+            <p class="kicker">Tickets</p>
+            <p class="poster mt-2 text-5xl text-white md:text-6xl">Pull up.</p>
+            <p class="mt-2 max-w-sm text-sm text-[#E2D9D2]">Shows, pop-ups and listening sessions from the scene. Buy the ticket here, show the QR at the door.</p>
+            <span class="lux-btn-primary mt-5 self-start">See events</span>
+        </div>
+    </a>
+</section>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-        <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-[#9f8f67]">Vendors</p>
-            <p class="mt-2 text-3xl font-bold text-[#F3DE9C]">{{ number_format((int) ($vendorStats['vendors'] ?? 0)) }}</p>
+{{-- Creators --}}
+@if (count($vendors) > 0)
+    <section id="vendors" class="reveal mx-auto mt-16 w-full max-w-7xl md:w-[95%]">
+        <div class="mb-5 flex items-end justify-between gap-4 px-4 md:px-0">
+            <div>
+                <p class="kicker">Stores</p>
+                <h2 class="section-title mt-2">On Glad To Be</h2>
+            </div>
+            <a href="{{ route('vendors.index') }}" class="shrink-0 text-sm font-bold text-[#F191C0]">All stores →</a>
         </div>
-        <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-[#9f8f67]">Products Listed</p>
-            <p class="mt-2 text-3xl font-bold text-[#F3DE9C]">{{ number_format((int) ($vendorStats['products'] ?? 0)) }}</p>
-        </div>
-        <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-5">
-            <p class="text-xs uppercase tracking-[0.2em] text-[#9f8f67]">Units Sold</p>
-            <p class="mt-2 text-3xl font-bold text-[#F3DE9C]">{{ number_format((int) ($vendorStats['units_sold'] ?? 0)) }}</p>
-        </div>
-    </div>
-
-    <div class="mt-8 space-y-6">
-        @foreach ($vendors as $index => $vendor)
-            <article class="group overflow-hidden rounded-xl border border-[#2f2618] bg-[#0d0d0d]">
-                <div class="grid items-stretch lg:grid-cols-12">
-                    <div class="lg:col-span-5 {{ $index % 2 !== 0 ? 'lg:order-2' : '' }}">
-                        <div class="h-full overflow-hidden border-b border-[#2f2618] lg:border-b-0 {{ $index % 2 !== 0 ? 'lg:border-l' : 'lg:border-r' }}">
-                            <img src="{{ $vendor['image'] }}" alt="{{ $vendor['name'] }}" class="h-72 w-full object-cover transition duration-500 group-hover:scale-105 lg:h-full" />
+        <div class="no-scrollbar flex snap-x gap-3 overflow-x-auto px-4 md:grid md:grid-cols-3 md:gap-5 md:px-0">
+            @foreach ($vendors as $vendor)
+                <a href="{{ $vendor['profile_url'] ?? route('shop') }}" class="group w-[78vw] max-w-[340px] shrink-0 snap-start overflow-hidden rounded-3xl border border-white/10 bg-[#121014] md:w-auto md:max-w-none">
+                    <div class="relative h-36 overflow-hidden">
+                        <img src="{{ $vendor['image'] }}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#121014] to-transparent"></div>
+                    </div>
+                    <div class="-mt-8 flex items-end gap-3 px-4">
+                        <img src="{{ $vendor['logo'] }}" alt="" class="relative h-14 w-14 rounded-2xl border-2 border-[#121014] object-cover">
+                        <div class="min-w-0 pb-1">
+                            <p class="truncate text-base font-bold text-[#F5F1EA]">{{ $vendor['name'] }}</p>
+                            <p class="text-xs text-[#8B807B]">{{ $vendor['products'] }} {{ \Illuminate\Support\Str::plural('piece', $vendor['products']) }}</p>
                         </div>
                     </div>
+                    <p class="line-clamp-2 px-4 pb-4 pt-3 text-sm text-[#A99E95]">{{ $vendor['description'] }}</p>
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
 
-                    <div class="lg:col-span-7 {{ $index % 2 !== 0 ? 'lg:order-1' : '' }}">
-                        <div class="flex h-full flex-col justify-center p-6 md:p-8 lg:p-10">
-                            <div class="flex items-center gap-3">
-                                <img src="{{ $vendor['logo'] }}" alt="{{ $vendor['name'] }} logo" class="h-10 w-10 rounded-lg border border-[#3a2f1c] object-cover" />
-                                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#D7B969]">Top Vendor</p>
-                            </div>
-
-                            <h3 class="mt-3 text-2xl font-bold text-[#F8EECF] md:text-3xl">{{ $vendor['name'] }}</h3>
-                            <p class="mt-4 max-w-2xl text-[#BFAF86]">{{ $vendor['description'] }}</p>
-
-                            <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#CDBB93]">
-                                <span>★ {{ $vendor['rating'] }} rating</span>
-                                <span>{{ $vendor['products'] }} products</span>
-                                <span>Member vendor on GTB</span>
-                            </div>
-
-                            <div class="mt-7 flex flex-wrap gap-3">
-                                <a href="{{ $vendor['profile_url'] ?? route('shop') }}" class="lux-btn-primary">Visit Store</a>
-                                <a href="{{ route('vendor.register') }}" class="lux-btn-secondary">Sell With Us Online</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </article>
-        @endforeach
+{{-- Sell --}}
+<section class="reveal mx-auto mt-16 w-[92%] max-w-7xl">
+    <div class="relative overflow-hidden rounded-3xl bg-[#EA61A3] p-6 text-[#0B0A0C] md:p-12">
+        <span class="blackletter pointer-events-none absolute -right-4 -top-6 text-[9rem] leading-none text-black/10 md:text-[14rem]">GB</span>
+        <p class="text-[11px] font-extrabold uppercase tracking-[0.32em]">For creators</p>
+        <h2 class="poster mt-2 max-w-xl text-5xl md:text-7xl">Sell your merch here.</h2>
+        <p class="mt-3 max-w-lg text-[15px] font-medium">Open a store, list tees or tickets, get paid to M-Pesa. Glad To Be handles the storefront and checkout.</p>
+        <a href="{{ route('vendor.register') }}" class="mt-6 inline-flex h-12 items-center rounded-full bg-[#0B0A0C] px-7 text-sm font-bold text-[#F5F1EA] transition hover:bg-black">Open a store</a>
     </div>
 </section>
 
-<section class="mx-auto mt-20 w-[95%] max-w-7xl">
-    <div class="relative overflow-hidden rounded-xl border border-[#2f2618] bg-gradient-to-r from-[#120e09] via-[#0f0f0f] to-[#1b0d0a] p-8 md:p-12">
-        <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#D4AF37]/20 blur-3xl"></div>
-        <h2 class="section-title">Grow With the GTB Community</h2>
-        <p class="mt-4 max-w-2xl text-[#CDBE98]">GTB centers artful discovery and creative community first. When you are ready, you can also sell online and share your work with engaged buyers.</p>
-        <ul class="mt-6 grid gap-3 text-sm text-[#D8CAA4] md:grid-cols-3">
-            <li class="rounded-lg border border-[#3a2f1c] bg-[#0f0f0f]/70 p-4">Be part of a community that values craft</li>
-            <li class="rounded-lg border border-[#3a2f1c] bg-[#0f0f0f]/70 p-4">Simple tools when you choose to sell online</li>
-            <li class="rounded-lg border border-[#3a2f1c] bg-[#0f0f0f]/70 p-4">Secure payments and trusted creator storefronts</li>
-        </ul>
-        <a href="{{ route('vendor.register') }}" class="lux-btn-primary mt-8">Sell With Us Online</a>
-    </div>
-</section>
-
-<section class="mx-auto mt-20 w-[95%] max-w-5xl" id="newsletter">
-    <div class="rounded-xl border border-[#2f2618] bg-[#0e0e0e]/80 p-8 md:p-10">
-        <h2 class="text-center text-3xl font-extrabold text-white">Join the GTB Community</h2>
-        <p class="mx-auto mt-3 max-w-2xl text-center text-[#BCAA82]">Get curated stories, new creative drops, and community updates.</p>
+<section class="reveal mx-auto mt-16 w-[92%] max-w-5xl" id="newsletter">
+    <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#121014] p-6 md:p-10">
+        <p class="kicker text-center">The list</p>
+        <h2 class="poster mt-2 text-center text-5xl text-white md:text-6xl">First on every drop</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-center text-[#A99E95]">New pieces, restocks and event tickets land in your inbox before they hit the feed.</p>
 
         <div class="relative" x-data="{
             email: '',
@@ -355,7 +325,7 @@
             }
         }">
             <form class="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row" @submit.prevent="subscribe">
-                <input x-model="email" type="email" required placeholder="Enter your email" class="h-12 flex-1 rounded-full border border-[#D4AF37]/45 bg-[#0a0a0a] px-5 text-sm text-[#F3E4BD] placeholder:text-[#9c8b64] focus:border-[#B22222] focus:outline-none">
+                <input x-model="email" type="email" required placeholder="Enter your email" class="h-12 w-full rounded-full border sm:flex-1 border-[#E74F98]/45 bg-[#0a0a0a] px-5 text-sm text-[#E1D7CF] placeholder:text-[#887D78] focus:border-[#B22222] focus:outline-none">
                 <button class="lux-btn-primary h-12 px-8" type="submit" :disabled="submitting" x-text="submitting ? 'Subscribing...' : 'Subscribe'"></button>
             </form>
 
@@ -366,9 +336,9 @@
                 @click.self="showPopup = false"
                 style="display: none;"
             >
-                <div class="w-full max-w-md rounded-xl border p-6 text-center shadow-2xl" :class="popupError ? 'border-[#B22222]/45 bg-[#170e0e]' : 'border-[#D4AF37]/45 bg-[#111111]'">
-                    <h3 class="text-xl font-bold" :class="popupError ? 'text-[#F2B9B9]' : 'text-[#F4E8C0]'" x-text="popupTitle"></h3>
-                    <p class="mt-2 text-sm" :class="popupError ? 'text-[#D9A9A9]' : 'text-[#C7B78E]'" x-text="popupMessage"></p>
+                <div class="w-full max-w-md rounded-xl border p-6 text-center shadow-2xl" :class="popupError ? 'border-[#B22222]/45 bg-[#170e0e]' : 'border-[#E74F98]/45 bg-[#111111]'">
+                    <h3 class="text-xl font-bold" :class="popupError ? 'text-[#F2B9B9]' : 'text-[#E2D9D2]'" x-text="popupTitle"></h3>
+                    <p class="mt-2 text-sm" :class="popupError ? 'text-[#D9A9A9]' : 'text-[#B4AAA1]'" x-text="popupMessage"></p>
                     <button class="lux-btn-primary mt-5 px-6 py-2" @click="showPopup = false">Close</button>
                 </div>
             </div>

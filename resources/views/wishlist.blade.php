@@ -122,38 +122,38 @@
     }"
     @wishlist-updated.window="itemsCount = $event.detail.count"
 >
-    <div class="rounded-xl border border-[#2f2618] bg-gradient-to-r from-[#101010] via-[#0e0e0e] to-[#1a1208] p-6 md:p-8">
+    <div class="rounded-xl border border-[#281F28] bg-gradient-to-r from-[#101010] via-[#0e0e0e] to-[#130F13] p-6 md:p-8">
         <h1 class="text-4xl font-bold text-white md:text-5xl">Your Wishlist</h1>
-        <p class="mt-2 text-sm text-[#BCA97D]">Products you love, saved for later inspiration.</p>
-        <p class="mt-4 text-sm text-[#E7D39F]">Total items: <span class="font-semibold" x-text="itemsCount"></span></p>
+        <p class="mt-2 text-sm text-[#A89C91]">Products you love, saved for later inspiration.</p>
+        <p class="mt-4 text-sm text-[#D0C2B6]">Total items: <span class="font-semibold" x-text="itemsCount"></span></p>
     </div>
 
-    <div x-show="itemsCount === 0" class="mt-8 rounded-xl border border-[#2f2618] bg-[#0d0d0d] p-10 text-center">
-            <div class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#14110b] text-[#E9D59F]">
+    <div x-show="itemsCount === 0" class="mt-8 rounded-xl border border-[#281F28] bg-[#0d0d0d] p-10 text-center">
+            <div class="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-full border border-[#E74F98]/40 bg-[#120D12] text-[#D1C3B7]">
                 ❤
             </div>
-            <h2 class="mt-4 text-2xl font-semibold text-[#F2E7C0]">Your wishlist is empty</h2>
-            <p class="mt-2 text-sm text-[#BCA97D]">Browse products and tap the heart icon to save your favorites.</p>
+            <h2 class="mt-4 text-2xl font-semibold text-[#E1D8D1]">Your wishlist is empty</h2>
+            <p class="mt-2 text-sm text-[#A89C91]">Browse products and tap the heart icon to save your favorites.</p>
             <a href="{{ route('shop') }}" class="lux-btn-primary mt-6">Discover Products</a>
     </div>
 
     <div x-show="itemsCount > 0" class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         @foreach ($items as $item)
-            <article x-show="!removedSlugs.includes('{{ $item['slug'] }}')" class="wishlist-card group relative overflow-hidden rounded-lg border border-[#2f2618] bg-[#0f0f0f] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/45" :class="exitingSlugs.includes('{{ $item['slug'] }}') ? 'removing' : ''" :style="exitingSlugs.includes('{{ $item['slug'] }}') ? `transition-delay: ${staggerDelay('{{ $item['slug'] }}')}` : ''">
-                    <button @click.prevent="removeFromWishlist('{{ $item['slug'] }}', '{{ addslashes($item['name']) }}')" class="absolute right-2 top-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#121212]/90 text-[#B22222] transition hover:border-[#B22222]" :disabled="removingSlugs.includes('{{ $item['slug'] }}')" aria-label="Remove from wishlist">
+            <article x-show="!removedSlugs.includes('{{ $item['slug'] }}')" class="wishlist-card group relative overflow-hidden rounded-lg border border-[#281F28] bg-[#0f0f0f] transition duration-300 hover:-translate-y-1 hover:border-[#E74F98]/45" :class="exitingSlugs.includes('{{ $item['slug'] }}') ? 'removing' : ''" :style="exitingSlugs.includes('{{ $item['slug'] }}') ? `transition-delay: ${staggerDelay('{{ $item['slug'] }}')}` : ''">
+                    <button @click.prevent="removeFromWishlist('{{ $item['slug'] }}', '{{ addslashes($item['name']) }}')" class="absolute right-2 top-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E74F98]/40 bg-[#121212]/90 text-[#B22222] transition hover:border-[#B22222]" :disabled="removingSlugs.includes('{{ $item['slug'] }}')" aria-label="Remove from wishlist">
                         ❤
                     </button>
 
                     <a href="{{ $item['url'] }}" class="block">
                         <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="h-44 w-full object-cover transition duration-500 group-hover:scale-105">
                         <div class="space-y-1 p-3">
-                            <h3 class="line-clamp-2 min-h-[2.8rem] text-sm font-semibold text-[#F5ECCE]">{{ $item['name'] }}</h3>
-                            <p class="text-sm font-bold text-[#E5C56A]">Ksh {{ number_format($item['price']) }}</p>
-                            <p class="text-xs text-[#A99669]">
+                            <h3 class="line-clamp-2 min-h-[2.8rem] text-sm font-semibold text-[#E8E1DB]">{{ $item['name'] }}</h3>
+                            <p class="text-sm font-bold text-[#F094C1]">Ksh {{ number_format($item['price']) }}</p>
+                            <p class="text-xs text-[#928680]">
                                 ★ {{ $item['rating'] }}
                                 •
                                 @if (!empty($item['vendor_profile_url']))
-                                    <a href="{{ $item['vendor_profile_url'] }}" class="text-[#BDAA7D] transition hover:text-[#E5CF92]">{{ $item['vendor'] }}</a>
+                                    <a href="{{ $item['vendor_profile_url'] }}" class="text-[#A89C92] transition hover:text-[#CABBAD]">{{ $item['vendor'] }}</a>
                                 @else
                                     {{ $item['vendor'] }}
                                 @endif

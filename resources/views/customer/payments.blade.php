@@ -65,35 +65,35 @@
 
     <div class="space-y-3">
         @forelse ($payments as $order)
-            <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-4">
+            <div class="rounded-xl border border-[#281F28] bg-[#0f0f0f] p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p class="text-sm font-semibold text-[#F4E8C0]">{{ $order->order_number }}</p>
-                        <p class="text-xs text-[#BCA97D]">{{ optional($order->placed_at)->format('d M Y, H:i') }} · {{ optional($order->product)->name ?: 'Product' }}</p>
+                        <p class="text-sm font-semibold text-[#E2D9D2]">{{ $order->order_number }}</p>
+                        <p class="text-xs text-[#A89C91]">{{ optional($order->placed_at)->format('d M Y, H:i') }} · {{ optional($order->product)->name ?: 'Product' }}</p>
                     </div>
                     <div class="text-right">
-                        <p class="text-sm font-semibold text-[#F6E9BF]">Ksh {{ number_format($order->total_amount) }}</p>
-                        <span class="text-[11px] uppercase text-[#D8C79C]" x-text="orderStatus('{{ $order->id }}', '{{ $order->status }}')"></span>
+                        <p class="text-sm font-semibold text-[#E3DAD2]">Ksh {{ number_format($order->total_amount) }}</p>
+                        <span class="text-[11px] uppercase text-[#C4B9B0]" x-text="orderStatus('{{ $order->id }}', '{{ $order->status }}')"></span>
                         @if($order->payment_method)
-                            <p class="mt-1 text-[11px] uppercase text-[#9f8f67]">
+                            <p class="mt-1 text-[11px] uppercase text-[#8B807B]">
                                 {{ $order->payment_method }} · <span x-text="paymentStatus('{{ $order->id }}', '{{ $order->payment_status ?: 'pending' }}')"></span>
                             </p>
                         @endif
                     </div>
                 </div>
                 <div class="mt-3">
-                    <a href="{{ route('customer.orders.receipt', ['order' => $order->id]) }}" class="inline-flex rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 py-1.5 text-xs text-[#E8D39B] transition hover:border-[#D4AF37]/45 hover:text-[#F3E2B6]">Download Receipt</a>
+                    <a href="{{ route('customer.orders.receipt', ['order' => $order->id]) }}" class="inline-flex rounded-lg border border-[#312531] bg-[#111111] px-3 py-1.5 text-xs text-[#CFC1B4] transition hover:border-[#E74F98]/45 hover:text-[#DED4CB]">Download Receipt</a>
                     @if($order->payment_method === 'mpesa')
-                        <span class="ml-2 inline-flex rounded-lg border border-[#2f2618] bg-[#111111] px-3 py-1.5 text-[11px] text-[#BCA97D]" x-text="'Ref: ' + paymentReference('{{ $order->id }}', '{{ $order->payment_reference ?: 'N/A' }}')"></span>
+                        <span class="ml-2 inline-flex rounded-lg border border-[#281F28] bg-[#111111] px-3 py-1.5 text-[11px] text-[#A89C91]" x-text="'Ref: ' + paymentReference('{{ $order->id }}', '{{ $order->payment_reference ?: 'N/A' }}')"></span>
                         <form action="{{ route('customer.payments.check', ['order' => $order->id]) }}" method="POST" class="inline-block ml-2" x-show="needsCheck('{{ $order->id }}')" x-cloak>
                             @csrf
-                            <button class="inline-flex rounded-lg border border-[#3a2f1c] bg-[#111111] px-3 py-1.5 text-xs text-[#E8D39B] transition hover:border-[#D4AF37]/45 hover:text-[#F3E2B6]">Check Payment Status</button>
+                            <button class="inline-flex rounded-lg border border-[#312531] bg-[#111111] px-3 py-1.5 text-xs text-[#CFC1B4] transition hover:border-[#E74F98]/45 hover:text-[#DED4CB]">Check Payment Status</button>
                         </form>
                     @endif
                 </div>
             </div>
         @empty
-            <div class="rounded-xl border border-[#2f2618] bg-[#0f0f0f] p-8 text-center text-sm text-[#BCA97D]">No payment records available yet.</div>
+            <div class="rounded-xl border border-[#281F28] bg-[#0f0f0f] p-8 text-center text-sm text-[#A89C91]">No payment records available yet.</div>
         @endforelse
     </div>
 </section>

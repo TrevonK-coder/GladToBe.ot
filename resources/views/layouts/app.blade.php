@@ -2,7 +2,8 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0B0A0C">
     @php
         $metaTitle = trim($__env->yieldContent('title', 'GTB Marketplace'));
         $metaDescription = trim($__env->yieldContent('meta_description', 'GTB (Glad To Be) is a multi-vendor marketplace for underground music culture, artist merchandise, streetwear, and event-driven products.'));
@@ -44,11 +45,14 @@
             animation: gtbLoaderPulse 1s ease-in-out infinite;
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('structured_data')
 </head>
 <body
-    class="relative min-h-screen overflow-x-hidden bg-[#070707] text-[#F7EFD8]"
+    class="relative min-h-screen overflow-x-hidden bg-[#0B0A0C] pb-[calc(4.75rem+env(safe-area-inset-bottom))] text-[#EDE7E2] lg:pb-0"
     x-data="{
         showCartToast: false,
         toastTitle: 'Added to cart',
@@ -73,22 +77,22 @@
     @cart-toast.window="triggerCartToast($event.detail?.message)"
     @wishlist-toast.window="triggerCartToast($event.detail?.message, 'Wishlist updated', '❤')"
 >
-    <div id="app-screen-loader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#070707] transition-opacity duration-500">
+    <div id="app-screen-loader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0B0A0C] transition-opacity duration-500">
         <div class="flex flex-col items-center gap-4">
-            <img src="{{ asset('img/favicon.png') }}" alt="Loading" class="gtb-loader-logo h-16 w-16 rounded-xl border border-[#D4AF37]/35 bg-[#111111] p-2 shadow-[0_0_30px_rgba(212,175,55,0.3)]">
-            <p class="text-xs uppercase tracking-[0.28em] text-[#D8C79C]">Loading</p>
+            <img src="{{ asset('img/favicon.png') }}" alt="Loading" class="gtb-loader-logo h-16 w-16 rounded-xl border border-[#E74F98]/35 bg-[#111111] p-2 shadow-[0_0_30px_rgba(231,79,152,0.3)]">
+            <p class="text-xs uppercase tracking-[0.28em] text-[#C4B9B0]">Loading</p>
         </div>
     </div>
 
     <div class="pointer-events-none fixed -left-24 top-16 h-80 w-80 rounded-full bg-[#B22222]/20 blur-3xl"></div>
-    <div class="pointer-events-none fixed right-0 top-0 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37]/20 blur-3xl"></div>
-    <div class="pointer-events-none fixed bottom-0 left-1/3 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-3xl"></div>
+    <div class="pointer-events-none fixed right-0 top-0 h-[28rem] w-[28rem] rounded-full bg-[#E74F98]/20 blur-3xl"></div>
+    <div class="pointer-events-none fixed bottom-0 left-1/3 h-64 w-64 rounded-full bg-[#E74F98]/10 blur-3xl"></div>
 
     <x-navbar />
 
     <main class="relative z-10 pt-24">
         @if (session('success'))
-            <div class="mx-auto mb-4 w-[95%] max-w-7xl rounded-lg border border-[#D4AF37]/30 bg-[#12110d] px-4 py-3 text-sm text-[#F3E6BD]">
+            <div class="mx-auto mb-4 w-[95%] max-w-7xl rounded-lg border border-[#E74F98]/30 bg-[#110E11] px-4 py-3 text-sm text-[#E1D7CF]">
                 {{ session('success') }}
             </div>
         @endif
@@ -101,18 +105,18 @@
     </main>
 
     <div class="pointer-events-none fixed right-5 top-24 z-[70]" x-show="showCartToast" x-transition.opacity>
-        <div class="cart-toast pointer-events-auto min-w-[240px] max-w-sm overflow-hidden rounded-xl border border-[#D4AF37]/40 bg-gradient-to-br from-[#17120a] to-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+        <div class="cart-toast pointer-events-auto min-w-[240px] max-w-sm overflow-hidden rounded-xl border border-[#E74F98]/40 bg-gradient-to-br from-[#130E13] to-[#0f0f0f] shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
             <div class="flex items-center gap-3 px-4 py-3">
-                <div class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#1f190e] text-[#EED58F]">
+                <div class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E74F98]/45 bg-[#1A131A] text-[#CDBEB0]">
                     <span x-text="toastIcon"></span>
                 </div>
                 <div>
-                    <p class="text-sm font-semibold text-[#F4E8C0]" x-text="toastTitle"></p>
-                    <p class="text-xs text-[#C6B58D]" x-text="cartToastMessage"></p>
+                    <p class="text-sm font-semibold text-[#E2D9D2]" x-text="toastTitle"></p>
+                    <p class="text-xs text-[#B3A9A0]" x-text="cartToastMessage"></p>
                 </div>
             </div>
-            <div class="h-1 w-full bg-[#231b0f]">
-                <div class="cart-toast-bar h-full bg-gradient-to-r from-[#D4AF37] via-[#f2d485] to-[#B22222]"></div>
+            <div class="h-1 w-full bg-[#1D151D]">
+                <div class="cart-toast-bar h-full bg-gradient-to-r from-[#E74F98] via-[#CABBAD] to-[#B22222]"></div>
             </div>
         </div>
     </div>
@@ -161,6 +165,20 @@
             }
 
             startLoader();
+
+            const revealObserver = 'IntersectionObserver' in window
+                ? new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-in');
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { rootMargin: '0px 0px -8% 0px' })
+                : null;
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.reveal').forEach((el) => revealObserver ? revealObserver.observe(el) : el.classList.add('is-in'));
+            });
 
             window.addEventListener('load', () => {
                 setTimeout(stopLoader, 260);

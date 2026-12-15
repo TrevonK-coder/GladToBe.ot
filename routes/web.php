@@ -7461,3 +7461,13 @@ Route::post('/vendor-register', function (Request $request) {
         ->route('vendor.pending')
         ->with('success', 'Vendor registration submitted. Please verify your email and wait for approval.');
 })->name('vendor.register.store');
+
+// Uploads are saved as "storage/<path>" and shown with asset(). When uploads live in
+// Supabase Storage (PUBLIC_FILES_DRIVER=s3), send those old-style links to the bucket.
+if (config('filesystems.disks.public.driver') === 's3') {
+    Route::get('/storage/{path}', function (string $path) {
+        abort_if(str_contains($path, '..'), 404);
+
+        return redirect()->away(Storage::disk('public')->url($path), 301);
+    })->where('path', '.*')->name('storage.public-redirect');
+}

@@ -4,9 +4,9 @@
 
 @section('content')
 <section class="mx-auto w-[95%] max-w-md py-16">
-    <div class="rounded-2xl border border-[#2f2618] bg-[#101010] p-6 md:p-8">
+    <div class="rounded-2xl border border-[#281F28] bg-[#101010] p-6 md:p-8">
         <h1 class="text-2xl font-bold text-white">Verify your email</h1>
-        <p class="mt-2 text-sm text-[#BFAE84]">We sent a verification link to your email. Click it to activate your customer panel.</p>
+        <p class="mt-2 text-sm text-[#ACA197]">We sent a verification link to your email. Click it to activate your customer panel.</p>
 
         @if ($errors->any())
             <div class="mt-4 rounded-lg border border-[#B22222]/40 bg-[#1a0f0f] px-4 py-3 text-sm text-[#F2B9B9]">
