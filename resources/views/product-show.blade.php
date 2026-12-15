@@ -188,7 +188,7 @@
                         </button>
                     </div>
 
-                    <button type="button" x-show="!show3d" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d()" @touchstart.once.passive="window.gtbPrefetch3d()" class="spin3d-btn absolute bottom-10 left-4 z-10 inline-flex h-11 items-center gap-2 rounded-full bg-[#F5F1EA] pl-3 pr-4 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0B0A0C] shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition hover:bg-[#EA61A3] md:bottom-5 md:left-5">
+                    <button type="button" x-show="!show3d" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d(mockup)" @touchstart.once.passive="window.gtbPrefetch3d(mockup)" class="spin3d-btn absolute bottom-10 left-4 z-10 inline-flex h-11 items-center gap-2 rounded-full bg-[#F5F1EA] pl-3 pr-4 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0B0A0C] shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition hover:bg-[#EA61A3] md:bottom-5 md:left-5">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
                         Spin it in 3D
                     </button>
@@ -216,7 +216,7 @@
             @if (count($product['gallery']) > 1)
                 <div class="mt-3 hidden grid-cols-5 gap-3 md:grid">
                     @if (!empty($product['mockup_3d']))
-                        <button type="button" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d()" class="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl bg-[radial-gradient(circle_at_50%_30%,#2B2129,#151216)] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA] ring-1 transition" :class="show3d ? 'ring-[#EA61A3]' : 'ring-white/10 hover:ring-white/30'">
+                        <button type="button" @click="open3d()" @mouseenter.once="window.gtbPrefetch3d(mockup)" class="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl bg-[radial-gradient(circle_at_50%_30%,#2B2129,#151216)] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5F1EA] ring-1 transition" :class="show3d ? 'ring-[#EA61A3]' : 'ring-white/10 hover:ring-white/30'">
                             <svg class="h-6 w-6 text-[#EA61A3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4l8-4.6Z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>
                             3D
                         </button>
