@@ -30,5 +30,8 @@ ENV APP_ENV=production \
     PORT=8080
 EXPOSE 8080
 # Caches are built at start so they pick up the env vars set in Vercel.
+# Migrations run on start; GtbMerchSeeder only fills an empty shop.
 CMD php artisan config:cache && php artisan route:cache && php artisan view:cache \
+    && php artisan migrate --force \
+    && php artisan db:seed --class=GtbMerchSeeder --force \
     && exec frankenphp php-server --root public --listen ":${PORT}"

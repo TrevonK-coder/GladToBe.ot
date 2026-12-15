@@ -20,6 +20,14 @@ class GtbMerchSeeder extends Seeder
 {
     public function run(): void
     {
+        // The container runs this on every start: only fill an empty shop, so prices,
+        // stock and store details edited in the admin are never reset by a deploy.
+        if (VendorProduct::query()->exists()) {
+            $this->command?->info('Shop already has products; GtbMerchSeeder skipped.');
+
+            return;
+        }
+
         $email = Str::lower(trim((string) env('GTB_STORE_EMAIL', 'store@gladtobe.local')));
 
         $store = User::query()->firstOrNew(['email' => $email]);
