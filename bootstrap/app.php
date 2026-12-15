@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Vercel terminates HTTPS in front of the container: trust its forwarded
+        // headers so links, assets and secure cookies use https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->validateCsrfTokens(except: [
             'payments/mpesa/callback',
             'payments/mpesa/b2c/result',

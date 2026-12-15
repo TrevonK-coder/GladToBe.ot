@@ -30,5 +30,11 @@ ENV APP_ENV=production \
     PORT=8080
 EXPOSE 8080
 # Caches are built at start so they pick up the env vars set in Vercel.
-CMD php artisan config:cache && php artisan route:cache && php artisan view:cache \
+# If APP_KEY is not set, a stable one is derived from DB_PASSWORD, so the only
+# secret to set by hand is the database password.
+# Migrations run on start; GtbMerchSeeder only fills an empty shop.
+CMD if [ -z "$APP_KEY" ]; then export APP_KEY="$(php -r 'echo "base64:".base64_encode(hash_hmac("sha256", "gtb-shop-app-key", (string) getenv("DB_PASSWORD"), true));')"; fi \
+    && php artisan config:cache && php artisan route:cache && php artisan view:cache \
+    && php artisan migrate --force \
+    && php artisan db:seed --class=GtbMerchSeeder --force \
     && exec frankenphp php-server --root public --listen ":${PORT}"
