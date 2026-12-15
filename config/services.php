@@ -48,4 +48,10 @@ return [
         'instagram' => env('GTB_INSTAGRAM_URL'),
     ],
 
+    // Sign in with Glad To Build: the shared Supabase project (public URL and publishable key only).
+    'gladtobuild' => [
+        'url' => env('GLADTOBUILD_SUPABASE_URL', ''),
+        'key' => env('GLADTOBUILD_SUPABASE_KEY', ''),
+    ],
+
 ];
