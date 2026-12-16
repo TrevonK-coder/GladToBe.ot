@@ -22,7 +22,7 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-6 pb-14 pt-4 md:grid-cols-2 lg:grid-cols-4">
         <div class="lg:col-span-2">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('img/logo.png') }}" alt="" class="h-10 w-10 rounded-xl bg-white object-contain p-1">
+                <img src="{{ asset('img/logo-sm.png') }}" alt="" loading="lazy" class="h-10 w-10 rounded-xl bg-white object-contain p-1">
                 <span class="blackletter text-3xl text-[#F5F1EA]">Glad <span class="text-[#EA61A3]">To</span> Be</span>
             </div>
             <p class="mt-4 max-w-md text-sm leading-relaxed text-[#ACA198]">Glad To Be Free. Tees, crews and drops from the Glad To Be studio in Nairobi, plus merch and event tickets from the creators around it.</p>

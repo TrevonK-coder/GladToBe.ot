@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="{{ $metaDescription }}">
     <meta name="twitter:image" content="{{ $metaImage }}">
 
-    <link id="app-favicon" rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
+    <link id="app-favicon" rel="icon" type="image/png" href="{{ asset('img/favicon-sm.png') }}">
     <style>
         @keyframes gtbLoaderPulse {
             0% { transform: scale(0.9); opacity: 0.65; }
@@ -44,7 +44,27 @@
         .gtb-loader-logo {
             animation: gtbLoaderPulse 1s ease-in-out infinite;
         }
+
+        /* Smooth cross-fade between pages (Chrome, Edge, Safari 18.2+). */
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+        @media (prefers-reduced-motion: reduce) {
+            @view-transition { navigation: none; }
+        }
     </style>
+    {{-- Load the next page while the finger is still on the link (Chrome/Android, Edge):
+         taps on shop pages open instantly. Only plain read-only pages are listed. --}}
+    <script type="speculationrules">
+    {
+        "prerender": [{
+            "where": { "and": [
+                { "href_matches": ["/", "/shop", "/shop/*", "/houses", "/events", "/events/*", "/vendors", "/vendors/*", "/cart", "/wishlist"] },
+                { "not": { "selector_matches": "[data-no-prefetch]" } }
+            ] },
+            "eagerness": "moderate"
+        }]
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet">
@@ -79,14 +99,13 @@
 >
     <div id="app-screen-loader" class="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0B0A0C] transition-opacity duration-500">
         <div class="flex flex-col items-center gap-4">
-            <img src="{{ asset('img/favicon.png') }}" alt="Loading" class="gtb-loader-logo h-16 w-16 rounded-xl border border-[#E74F98]/35 bg-[#111111] p-2 shadow-[0_0_30px_rgba(231,79,152,0.3)]">
+            <img src="{{ asset('img/favicon-sm.png') }}" alt="Loading" class="gtb-loader-logo h-16 w-16 rounded-xl border border-[#E74F98]/35 bg-[#111111] p-2 shadow-[0_0_30px_rgba(231,79,152,0.3)]">
             <p class="text-xs uppercase tracking-[0.28em] text-[#C4B9B0]">Loading</p>
         </div>
     </div>
 
-    <div class="pointer-events-none fixed -left-24 top-16 h-80 w-80 rounded-full bg-[#B22222]/20 blur-3xl"></div>
-    <div class="pointer-events-none fixed right-0 top-0 h-[28rem] w-[28rem] rounded-full bg-[#E74F98]/20 blur-3xl"></div>
-    <div class="pointer-events-none fixed bottom-0 left-1/3 h-64 w-64 rounded-full bg-[#E74F98]/10 blur-3xl"></div>
+    {{-- Background glow as plain gradients: the old blurred circles were re-blurred by the phone's GPU on every scroll frame. --}}
+    <div class="pointer-events-none fixed inset-0" style="background: radial-gradient(22rem 22rem at 0% 24%, rgba(178,34,34,0.14), transparent 70%), radial-gradient(30rem 30rem at 100% 4%, rgba(231,79,152,0.14), transparent 70%), radial-gradient(18rem 18rem at 48% 100%, rgba(231,79,152,0.07), transparent 70%);"></div>
 
     <x-navbar />
 
